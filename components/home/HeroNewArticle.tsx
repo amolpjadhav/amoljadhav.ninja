@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { splitPinnedPosts } from '@/lib/blog-content';
 import { PINNED_SLUGS, GAMES_SLUGS } from '@/components/RecentArticles';
-import { isFreshArticle } from './heroData';
+import { heroNewHref, isFreshArticle } from './heroData';
 
 // "New:" line under the hero tagline. Shows only when the latest article is
 // fresh (≤ 21 days old); otherwise the hero carries no article promo.
@@ -26,7 +26,7 @@ export default async function HeroNewArticle() {
   return (
     <p className="mt-3">
       <Link
-        href={`/blog/${latest.slug}`}
+        href={heroNewHref(latest.slug)}
         className="block truncate font-sans text-[15px] text-[#0aee3c] hover:underline"
       >
         ✦ New: {title} <span aria-hidden>→</span>

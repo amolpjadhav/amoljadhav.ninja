@@ -32,6 +32,10 @@ export const getTopEpisodes = async (count: number) => {
     .filter((ep) => ep !== null);
 };
 
+// Interactive-version destinations live in lib/hero-new (self-contained for
+// node tests) and are re-exported here for render code.
+export { INTERACTIVE_VERSIONS, heroNewHref } from '../../lib/hero-new';
+
 // Freshness gate for the hero "New:" line (latest article ≤ N days old).
 // Lives here (not in render) so the purity lint stays clean.
 export function isFreshArticle(createdAt: string, days: number, nowMs: number = Date.now()): boolean {
