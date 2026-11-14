@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Header from '@/components/layout/Header';
 import ViewCounter from '@/components/blog/ViewCounter';
 import { categoryColor } from '@/lib/categoryColors';
@@ -9,6 +10,24 @@ import { CHAMPIONS } from './champions';
 // TFT Set 18 champion guide index.
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'TFT Set 18 Champion Guide: Tanks, Fighters, Casters & Carries',
+  description:
+    'All 73 Set 18 champions grouped by the job they do — with search, live Patch 18.6 item stats, and a page per champion.',
+  openGraph: {
+    title: 'TFT Set 18 Champion Guide: Tanks, Fighters, Casters & Carries',
+    description:
+      'All 73 Set 18 champions grouped by the job they do — with search, live Patch 18.6 item stats, and a page per champion.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'TFT Set 18 Champion Guide: Tanks, Fighters, Casters & Carries',
+    description:
+      'All 73 Set 18 champions grouped by the job they do — with search, live Patch 18.6 item stats, and a page per champion.',
+  },
+};
 
 const GROUPS = [
   {
