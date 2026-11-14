@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
         destination: '/games',
         permanent: true,
       },
+      // The TFT Set 18 guide lives as an interactive hub; the article URL
+      // stays published in the DB (hero "New:" freshness, blog feed) but
+      // routes to the hub, same as classic-games above.
+      {
+        source: '/blog/tft-set-18-champion-guide',
+        destination: '/tft/set-18',
+        permanent: true,
+      },
     ];
   },
 };
