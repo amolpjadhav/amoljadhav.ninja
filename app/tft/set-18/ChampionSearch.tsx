@@ -35,7 +35,7 @@ export default function ChampionSearch({
   }, [query, champions]);
 
   const go = (slug: string) => {
-    router.push(`/preview-tft/${slug}`);
+    router.push(`/tft/set-18/${slug}`);
   };
 
   return (

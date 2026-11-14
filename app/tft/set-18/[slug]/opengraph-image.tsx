@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { CHAMPIONS } from '../champions';
 
-// DEV ONLY — local draft preview. Delete before publishing.
+// TFT Set 18 champion detail page.
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';

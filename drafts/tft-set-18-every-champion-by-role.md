@@ -1,5 +1,7 @@
 # TFT Set 18 Champion Guide: Tanks, Fighters, Casters & Carries
 
+Prefer clicking around? [Browse the interactive version with search, live item stats, and a page per champion](/tft/set-18).
+
 Set 18 is called **Enchanted Wilds**: a nature-and-magic set built around wandering **Wisps**, visitors in your shop that hand out temporary or even permanent bonuses. Think of them as the set's way of letting you bend the rules a little every round.
 
 There are **73 units** covered here on patch 18.6 (64 shop units plus all nine Lux forms — the in-game overview counts 72, with Lux forms rotating), and a flat A-to-Z list won't help you. What matters in a fight is each champion's *job*: who stands in front, who deals the damage, and who makes everyone else better. So this guide groups every champion into four jobs — **Tanks, Fighters, Physical carries, and Magic carries + supports** — plus two special boxes for **Lux** (nine champions sharing one portrait) and the **Riftbeast jungle mobs**.

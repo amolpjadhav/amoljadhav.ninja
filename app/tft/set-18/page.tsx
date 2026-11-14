@@ -2,10 +2,10 @@ import Header from '@/components/layout/Header';
 import { categoryColor } from '@/lib/categoryColors';
 import ChampionSearch from './ChampionSearch';
 import ChampionGroups from './ChampionGroups';
-import PreviewViewCounter from './PreviewViewCounter';
+import GuideViewCounter from './GuideViewCounter';
 import { CHAMPIONS } from './champions';
 
-// DEV ONLY — local draft preview. Delete before publishing.
+// TFT Set 18 champion guide index.
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +36,7 @@ function gamesCount(games: string): number {
   return parseInt((games || '0').replace(/[^0-9]/g, ''), 10) || 0;
 }
 
-export default function PreviewTftPage() {
+export default function TftSet18Page() {
   const accent = categoryColor('Gaming');
 
   const toMember = (c: (typeof CHAMPIONS)[number]) => ({
@@ -78,7 +78,7 @@ export default function PreviewTftPage() {
               className="inline-block text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded mb-3"
               style={{ color: accent, background: `${accent}22` }}
             >
-              Draft preview · Gaming · Patch 18.6
+              Gaming · Patch 18.6
             </span>
             <h1 className="font-serif text-2xl md:text-3xl font-bold text-white/95 leading-tight mb-2">
               TFT Set 18 Champion Guide: Tanks, Fighters, Casters &amp;
@@ -89,7 +89,7 @@ export default function PreviewTftPage() {
                 Every unit, grouped by the job it does — pick one for the
                 full detail page.
               </p>
-              <PreviewViewCounter slug="tft-set-18-guide" />
+              <GuideViewCounter slug="tft-set-18-guide" />
             </div>
           </div>
 

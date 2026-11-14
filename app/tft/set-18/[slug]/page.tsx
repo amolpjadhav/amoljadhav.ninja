@@ -5,9 +5,9 @@ import Header from '@/components/layout/Header';
 import { categoryColor } from '@/lib/categoryColors';
 import { CHAMPIONS, type Champion } from '../champions';
 import ChampionShare from '../ChampionShare';
-import PreviewViewCounter from '../PreviewViewCounter';
+import GuideViewCounter from '../GuideViewCounter';
 
-// DEV ONLY — local draft preview. Delete before publishing.
+// TFT Set 18 champion detail page.
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +62,7 @@ function neighborSlug(champions: Champion[], slug: string, dir: 1 | -1) {
   return n;
 }
 
-export default async function PreviewChampionPage({
+export default async function ChampionPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -86,12 +86,12 @@ export default async function PreviewChampionPage({
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
               <Link
-                href="/preview-tft"
+                href="/tft/set-18"
                 className="inline-block text-sm text-white/50 hover:text-white/90"
               >
                 ← All champions
               </Link>
-              <PreviewViewCounter slug={`tft-champion-${slug}`} />
+              <GuideViewCounter slug={`tft-champion-${slug}`} />
             </div>
             <ChampionShare
               text={`${champion.name} (${champion.cost}g ${champion.role}): ${champion.ability} — TFT Set 18`}
@@ -287,7 +287,7 @@ export default async function PreviewChampionPage({
                 {mates.map((m) => (
                   <Link
                     key={m.slug}
-                    href={`/preview-tft/${m.slug}`}
+                    href={`/tft/set-18/${m.slug}`}
                     className="flex items-center gap-2.5 border border-white/10 rounded-lg pl-1.5 pr-4 py-1.5 hover:border-white/30 transition-colors"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -319,13 +319,13 @@ export default async function PreviewChampionPage({
 
           <div className="flex justify-between border-t border-white/10 pt-6 text-sm">
             <Link
-              href={`/preview-tft/${prev.slug}`}
+              href={`/tft/set-18/${prev.slug}`}
               className="text-white/50 hover:text-white/90"
             >
               ← {prev.name}
             </Link>
             <Link
-              href={`/preview-tft/${next.slug}`}
+              href={`/tft/set-18/${next.slug}`}
               className="text-white/50 hover:text-white/90"
             >
               {next.name} →

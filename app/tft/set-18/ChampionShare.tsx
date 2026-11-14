@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Link as LinkIcon, Check } from 'lucide-react';
 
-// DEV ONLY — mirrors components/blog/ShareButtons for preview URLs.
+// Share buttons for champion pages (mirrors components/blog/ShareButtons).
 
 function XIcon() {
   return (

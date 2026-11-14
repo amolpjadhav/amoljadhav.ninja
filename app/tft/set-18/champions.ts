@@ -1,4 +1,4 @@
-// DEV ONLY — generated from verified patch 18.6 sources. Delete with preview route.
+// Generated from verified patch 18.6 sources (see /tmp/gen_champions.py).
 export interface ItemBuild {
   name: string;
   icon: string;

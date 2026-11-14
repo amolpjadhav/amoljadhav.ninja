@@ -101,7 +101,9 @@ function markdownToHtml(md) {
     }
     if (line.startsWith('### ')) {
       flush();
-      out.push(`<h3>${inline(line.slice(4))}</h3>`);
+      // Champion cards render as h4 so the article TOC stays at the
+      // section level (colorizeArticleSections only splits h1-h3).
+      out.push(`<h4>${inline(line.slice(4))}</h4>`);
     } else if (line.startsWith('## ')) {
       flush();
       out.push(`<h2>${inline(line.slice(3))}</h2>`);

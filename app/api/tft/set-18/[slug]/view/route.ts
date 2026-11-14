@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 
-// DEV ONLY — counters for preview routes. Delete with app/preview-tft.
+// View counters for the TFT guide (separate table so guide traffic never mixes with published post stats).
 
 export async function GET(
   _request: NextRequest,
@@ -34,7 +34,7 @@ export async function POST(
     if (error) throw error;
     return NextResponse.json({ views: data });
   } catch (error) {
-    console.error('Preview view API error:', error);
+    console.error('Guide view API error:', error);
     return NextResponse.json(
       { error: 'Failed to update view count' },
       { status: 500 }

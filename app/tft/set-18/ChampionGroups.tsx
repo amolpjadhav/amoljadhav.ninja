@@ -37,7 +37,7 @@ function Tile({ c, stats }: { c: GroupMember; stats?: boolean }) {
   const costColor = COST_COLORS[c.cost] ?? '#9AA0A6';
   return (
     <Link
-      href={`/preview-tft/${c.slug}`}
+      href={`/tft/set-18/${c.slug}`}
       className="flex items-center gap-3 border border-white/10 rounded-lg p-2.5 hover:border-white/30 transition-colors"
       style={{ borderLeft: `3px solid ${costColor}` }}
     >
