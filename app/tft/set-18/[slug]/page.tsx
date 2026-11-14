@@ -5,7 +5,6 @@ import Header from '@/components/layout/Header';
 import { categoryColor } from '@/lib/categoryColors';
 import { CHAMPIONS, type Champion } from '../champions';
 import ChampionShare from '../ChampionShare';
-import GuideViewCounter from '../GuideViewCounter';
 
 // TFT Set 18 champion detail page.
 
@@ -84,15 +83,12 @@ export default async function ChampionPage({
       <main className="min-h-screen pt-24 pb-16 px-4">
         <article className="container mx-auto max-w-3xl lg:w-[80vw] lg:max-w-5xl bg-[#1c1d20] border border-white/10 rounded-lg p-6 md:p-10">
           <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <Link
-                href="/tft/set-18"
-                className="inline-block text-sm text-white/50 hover:text-white/90"
-              >
-                ← All champions
-              </Link>
-              <GuideViewCounter slug={`tft-champion-${slug}`} />
-            </div>
+            <Link
+              href="/tft/set-18"
+              className="inline-block text-sm text-white/50 hover:text-white/90"
+            >
+              ← All champions
+            </Link>
             <ChampionShare
               text={`${champion.name} (${champion.cost}g ${champion.role}): ${champion.ability} — TFT Set 18`}
             />

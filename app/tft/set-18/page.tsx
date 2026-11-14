@@ -1,8 +1,9 @@
 import Header from '@/components/layout/Header';
+import ViewCounter from '@/components/blog/ViewCounter';
 import { categoryColor } from '@/lib/categoryColors';
+import { supabase } from '@/lib/supabase';
 import ChampionSearch from './ChampionSearch';
 import ChampionGroups from './ChampionGroups';
-import GuideViewCounter from './GuideViewCounter';
 import { CHAMPIONS } from './champions';
 
 // TFT Set 18 champion guide index.
@@ -36,8 +37,15 @@ function gamesCount(games: string): number {
   return parseInt((games || '0').replace(/[^0-9]/g, ''), 10) || 0;
 }
 
-export default function TftSet18Page() {
+export default async function TftSet18Page() {
   const accent = categoryColor('Gaming');
+
+  const { data: post } = await supabase
+    .from('blog_posts')
+    .select('views')
+    .eq('slug', 'tft-set-18-champion-guide')
+    .eq('published', true)
+    .single();
 
   const toMember = (c: (typeof CHAMPIONS)[number]) => ({
     slug: c.slug,
@@ -89,7 +97,10 @@ export default function TftSet18Page() {
                 Every unit, grouped by the job it does — pick one for the
                 full detail page.
               </p>
-              <GuideViewCounter slug="tft-set-18-guide" />
+              <ViewCounter
+                slug="tft-set-18-champion-guide"
+                initialViews={(post?.views as number) ?? 0}
+              />
             </div>
           </div>
 
