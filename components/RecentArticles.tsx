@@ -29,6 +29,10 @@ export default async function RecentArticles() {
     .order('created_at', { ascending: false })
     .limit(50);
 
+  if (error) {
+    console.error('Error fetching recent articles:', error);
+  }
+
   if (error || !posts || posts.length === 0) {
     return (
       <div className="bg-black/50 border border-[#0aee3c]/20 rounded-lg p-6">
