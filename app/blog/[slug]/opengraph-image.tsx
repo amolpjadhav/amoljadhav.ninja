@@ -1,11 +1,15 @@
 import { ImageResponse } from 'next/og';
 import { supabase } from '@/lib/supabase';
+import { buildWccOgImage } from '@/app/api/og/wcc/card';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  // The championship tracker gets its live score card (same image as
+  // /api/og/wcc), so X previews show the current match score.
+  if (slug === 'world-championship-2026') return buildWccOgImage();
   const { data: post } = await supabase
     .from('blog_posts')
     .select('title')

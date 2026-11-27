@@ -77,6 +77,8 @@ import TransitLookup from './TransitLookup';
 import BirthdayClassroom from './BirthdayClassroom';
 import BookFinderWidget from './BookFinderWidget';
 import PodcastTrendingWidget from './PodcastTrendingWidget';
+import WccGameViewer from './WccGameViewer';
+import WccScoreboard from './WccScoreboard';
 
 // Article content (stored as HTML in Supabase) can embed a widget by
 // including a placeholder element with a matching data-widget value, e.g.:
@@ -160,4 +162,6 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'birthday-classroom': BirthdayClassroom,
   'book-finder': BookFinderWidget,
   'podcast-trending': PodcastTrendingWidget,
+  'wcc-2026': WccGameViewer,
+  'wcc-scoreboard': WccScoreboard,
 };

@@ -57,6 +57,7 @@ async function getBlogPost(slug: string) {
 // www directly: the apex 308-redirects here, and strict crawlers (and their
 // image fetches) can't be trusted to follow it for og:image.
 const SITE_URL = 'https://www.amoljadhav.ai';
+const WCC_SLUG = 'world-championship-2026';
 const STOCK_LOOKUP_SLUG = 'look-up-stock-and-company-details';
 const PODCAST_SLUG = 'trending-podcasts';
 
@@ -65,7 +66,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ ticker?: string; coin?: string; v?: string }>;
+  searchParams: Promise<{ ticker?: string; coin?: string; v?: string; game?: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getBlogPost(slug);
@@ -89,6 +90,39 @@ export async function generateMetadata({
       description: post.excerpt,
     },
   };
+
+  // The championship tracker gets its live score card (see
+  // app/api/og/wcc). X caches card images per URL, so the image URL carries
+  // the games-played count: each new game mints a fresh card URL instead of
+  // serving the previous round's score.
+  if (slug === WCC_SLUG) {
+    const { WCC_GAMES, gameByNumber } = await import('@/lib/chess/wcc2026');
+    const playedCount = WCC_GAMES.filter((g) => g.result !== null).length;
+    // Per-game shares (?game=3, minted by each board's Share on X button)
+    // preview that game's own card: result, opening and final position.
+    const gameParam = Number.parseInt((await searchParams)?.game ?? '', 10);
+    const sharedGame = Number.isInteger(gameParam) ? gameByNumber(gameParam) : null;
+    if (sharedGame?.result) {
+      const whiteFull = sharedGame.white === 'Gukesh' ? 'Gukesh Dommaraju' : 'Javokhir Sindarov';
+      const blackFull = sharedGame.black === 'Gukesh' ? 'Gukesh Dommaraju' : 'Javokhir Sindarov';
+      const gameTitle = `Game ${sharedGame.n}: ${whiteFull} vs ${blackFull} (${sharedGame.result}) | World Chess Championship 2026`;
+      const gameDescription = `${sharedGame.opening} - ${Math.ceil(sharedGame.moves.length / 2)} moves, ${sharedGame.date} in Geneva. Replay every move on the interactive board.`;
+      const gameImages = [{ url: `${SITE_URL}/api/og/wcc?game=${sharedGame.n}`, width: 1200, height: 630, alt: gameTitle }];
+      return {
+        ...fallback,
+        title: `${gameTitle} | Amol Jadhav`,
+        description: gameDescription,
+        openGraph: { title: gameTitle, description: gameDescription, type: 'article', images: gameImages },
+        twitter: { card: 'summary_large_image', title: gameTitle, description: gameDescription, images: gameImages.map((i) => i.url) },
+      };
+    }
+    const wccImages = [{ url: `${SITE_URL}/blog/${slug}/opengraph-image?g=${playedCount}`, width: 1200, height: 630, alt: post.title }];
+    return {
+      ...fallback,
+      openGraph: { title: post.title, description: post.excerpt, type: 'article', images: wccImages },
+      twitter: { card: 'summary_large_image', title: post.title, description: post.excerpt, images: wccImages.map((i) => i.url) },
+    };
+  }
 
   // Shared lookups (?ticker=NVDA) get a company-profile preview: a timeless
   // title (never a price — social caches hold cards for days) and the card
