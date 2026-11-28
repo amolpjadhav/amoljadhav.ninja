@@ -1,0 +1,179 @@
+// Publishes "The AI Fund That Lost 65% in a Quarter and Is Still Up 88%:
+// Inside Situational Awareness's Q3 Letter" to the blog.
+//
+// The HTML is generated from drafts/situational-awareness-q3-letter.md,
+// so the draft stays the source of truth. Entities are deliberately
+// absent: the article HTML is injected with dangerouslySetInnerHTML, and
+// a string containing "&mdash;" cannot match the DOM it produces.
+// lib/blog-content.ts normalises this on read as well.
+//
+// Renderer: `###` headings, pipe tables, `> ` blockquotes, `- ` bullet
+// lists, `[text](href)` links, **bold** and *italic*.
+//
+// Idempotent: upserts on slug, so re-running updates rather than duplicating.
+//
+// Usage:
+//   node scripts/publish-situational-awareness-q3-letter.mjs [--dry-run]
+
+import { createClient } from '@supabase/supabase-js';
+import { readFileSync, existsSync } from 'fs';
+
+loadEnvLocal();
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!supabaseUrl || !serviceKey) {
+  console.error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local.');
+  process.exit(1);
+}
+const supabase = createClient(supabaseUrl, serviceKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const TITLE = "The AI Fund That Lost 65% in a Quarter and Is Still Up 88%: Inside Situational Awareness's Q3 Letter";
+const SLUG = 'situational-awareness-q3-letter';
+const CATEGORY = 'Investing';
+const READ_TIME = 8;
+const EXCERPT =
+  "Situational Awareness lost 65% in Q3 2026 and is still up 88.5% for the year. Inside Aschenbrenner's Q3 letter: the July blowup, the new risk doctrine, and the bet he's doubling down on.";
+
+function inline(text) {
+  const tags = [];
+  const codes = [];
+  const out = text
+    .replace(/<[A-Za-z/!][^<>]*>/g, (t) => {
+      tags.push(t);
+      return `~T${tags.length - 1}T~`;
+    })
+    .replace(/&/g, '&amp;')
+    .replace(/`([^`]+?)`/g, (_, c) => {
+      codes.push(c);
+      return `~C${codes.length - 1}C~`;
+    })
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em>$1</em>')
+    .replace(/\[([^\]]+?)\]\(([^)]+?)\)/g, '<a href="$2">$1</a>')
+    .replace(/"([^"]*)"/g, '“$1”')
+    .replace(/'/g, '’');
+  return out
+    .replace(/~C([0-9]+)C~/g, (_, i) => `<code>${codes[Number(i)]}</code>`)
+    .replace(/~T([0-9]+)T~/g, (_, i) => tags[Number(i)]);
+}
+
+function renderTable(lines) {
+  const rows = lines.map((l) =>
+    l
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((c) => c.trim())
+  );
+  const isSep = (r) => r.length > 0 && r.every((c) => /^:?-+:?$/.test(c));
+  const head = rows[0];
+  const data = rows.slice(1).filter((r) => !isSep(r));
+  const th = head.map((c) => `<th>${inline(c)}</th>`).join('');
+  const trs = data
+    .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
+    .join('\n');
+  return `<table>\n<thead><tr>${th}</tr></thead>\n<tbody>\n${trs}\n</tbody>\n</table>`;
+}
+
+function renderDraft() {
+  const md = readFileSync(new URL('../drafts/situational-awareness-q3-letter.md', import.meta.url), 'utf-8');
+
+  return md
+    .trim()
+    .split(/\n\s*\n/)
+    .filter((block) => block.trim())
+    .filter((block) => !block.trim().startsWith('# '))
+    .filter((block) => !/^-{3,}\s*$/.test(block.trim()))
+    .map((block) => {
+      const b = block.trim();
+      if (/^#{2,3} /.test(b)) return `<h3>${inline(b.replace(/^#{2,3} /, '').trim())}</h3>`;
+      const lines = b.split('\n').map((l) => l.trim());
+      if (lines.length > 1 && lines.every((l) => l.startsWith('|'))) return renderTable(lines);
+      if (lines.every((l) => l.startsWith('>'))) {
+        const text = lines.map((l) => l.replace(/^>\s?/, '')).join(' ');
+        return `<blockquote><p>${inline(text)}</p></blockquote>`;
+      }
+      if (lines.every((l) => l.startsWith('- '))) {
+        const items = lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('\n');
+        return `<ul>\n${items}\n</ul>`;
+      }
+      return `<p>${inline(lines.join(' '))}</p>`;
+    })
+    .join('\n');
+}
+
+const CONTENT = renderDraft();
+
+async function main() {
+  const dryRun = process.argv[2] === '--dry-run';
+  const tables = (CONTENT.match(/<table>/g) ?? []).length;
+  const quotes = (CONTENT.match(/<blockquote>/g) ?? []).length;
+  console.log(`  ${CONTENT.length} chars of HTML, tables: ${tables}, blockquotes: ${quotes}`);
+
+  if (!CONTENT) {
+    console.error('Article HTML is empty.');
+    process.exit(1);
+  }
+  const text = CONTENT.replace(/<[^>]*>/g, '');
+  if (/&(?!amp;|lt;|gt;|nbsp;)[a-zA-Z]+;/.test(text)) {
+    console.error('Refusing to publish: the HTML contains entities that will not survive serialisation.');
+    process.exit(1);
+  }
+  if (tables < 2) {
+    console.error('Refusing to publish: expected the scoreboard and risk tables.');
+    process.exit(1);
+  }
+  if (!CONTENT.includes('Mona Lisa') || !CONTENT.includes('Aschenbrenner')) {
+    console.error('Refusing to publish: key content missing.');
+    process.exit(1);
+  }
+
+  if (dryRun) {
+    console.log('Dry run — nothing written.');
+    return;
+  }
+
+  const row = {
+    title: TITLE,
+    slug: SLUG,
+    content: CONTENT,
+    excerpt: EXCERPT,
+    published: true,
+    category: CATEGORY,
+    read_time: READ_TIME,
+    quiz: [],
+  };
+
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .upsert(row, { onConflict: 'slug' })
+    .select('title, slug, published, category, read_time')
+    .single();
+
+  if (error) {
+    console.error('Publish failed:', error.message);
+    process.exit(1);
+  }
+
+  console.log(`Published: ${data.title}`);
+  console.log(`  /blog/${data.slug} — ${data.category}, ${data.read_time} min, published=${data.published}`);
+}
+
+function loadEnvLocal() {
+  const path = new URL('../.env.local', import.meta.url);
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, 'utf-8').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    const val = trimmed.slice(eq + 1).trim();
+    if (!(key in process.env)) process.env[key] = val;
+  }
+}
+
+await main();

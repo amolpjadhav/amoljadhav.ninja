@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { supabase } from '@/lib/supabase';
 import { buildWccOgImage } from '@/app/api/og/wcc/card';
+import { buildSaOgImage } from '@/app/api/og/situational-awareness/card';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -10,6 +11,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   // The championship tracker gets its live score card (same image as
   // /api/og/wcc), so X previews show the current match score.
   if (slug === 'world-championship-2026') return buildWccOgImage();
+  // The Situational Awareness Q3 letter gets its Mona Lisa quote card
+  // (same image as /api/og/situational-awareness).
+  if (slug === 'situational-awareness-q3-letter') return buildSaOgImage();
   const { data: post } = await supabase
     .from('blog_posts')
     .select('title')
