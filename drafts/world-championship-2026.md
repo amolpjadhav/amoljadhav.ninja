@@ -4,11 +4,7 @@ Category: Gaming
 
 ---
 
-<div data-widget="wcc-status" id="status"></div>
-
-The World Chess Championship is on. In Geneva, defending champion **Gukesh Dommaraju** of India (18 when he won the title in Singapore in 2024, now rated 2710) faces challenger **Javokhir Sindarov** of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games between 24 November and 11 December decide it: first to 7½ points is world champion, and 7–7 sends the match to rapid tiebreaks on 12 December.
-
-This article follows the whole match. Every finished game is here with its full move list on its own interactive board, newest game first — step through it move by move, jump to any move, play it through automatically, flip the board, or take the PGN away with you. This page is updated after every game.
+Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ wins.
 
 <div data-widget="wcc-scoreboard" id="scoreboard"></div>
 
@@ -63,6 +59,8 @@ This article follows the whole match. Every finished game is here with its full 
 | Rest days | After every three games: 27 Nov, 1 Dec, 5 Dec, 9 Dec |
 
 Gukesh won the title in December 2024 as an 18-year-old, the youngest undisputed champion in history. Sindarov earned this match by winning the Candidates — and at 2782 he arrives as the world number two on the November list, rated above the champion. That inversion is the story of the match: the champion has the experience of a title fight, the challenger has the higher rating and the momentum.
+
+The setting in full: defending champion **Gukesh Dommaraju** of India (18 when he won the title in Singapore in 2024, now rated 2710) faces challenger **Javokhir Sindarov** of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games between 24 November and 11 December decide it: first to 7½ points is world champion, and 7–7 sends the match to rapid tiebreaks on 12 December. This article follows the whole match and is updated after every game.
 
 ---
 

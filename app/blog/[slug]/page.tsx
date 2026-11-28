@@ -35,6 +35,7 @@ import ViewCounter from '@/components/blog/ViewCounter';
 import QuizModal from '@/components/blog/QuizModal';
 import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
+import WccStatusLine from '@/components/blog/widgets/WccStatusLine';
 import SubscribeForm from '@/components/blog/SubscribeForm';
 
 export const revalidate = 60;
@@ -305,7 +306,11 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  const { html: contentHtml, headings } = colorizeArticleSections(post.content);
+  const isWcc = slug === WCC_SLUG;
+  const wccAccents = isWcc ? (await import('@/lib/chess/wcc2026')).WCC_SECTION_ACCENTS : null;
+  const { html: contentHtml, headings } = wccAccents
+    ? colorizeArticleSections(post.content, wccAccents)
+    : colorizeArticleSections(post.content);
   const isLookup = slug === STOCK_LOOKUP_SLUG;
   const isPodcast = slug === PODCAST_SLUG;
   const lookupTicker = isLookup ? normalizeTicker(query?.ticker ?? '') : '';
@@ -389,7 +394,9 @@ export default async function BlogPostPage({
             )}
           </div>
 
-          {!isTickerPage && <TableOfContents headings={headings} accent={categoryColor(post.category)} />}
+          {isWcc && <WccStatusLine />}
+
+          {!isTickerPage && !isWcc && <TableOfContents headings={headings} accent={categoryColor(post.category)} />}
 
           {isLookup && (
             <div className={isTickerPage ? 'sr-only' : 'mb-8'}>

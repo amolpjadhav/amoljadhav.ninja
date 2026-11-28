@@ -23,6 +23,9 @@ export interface WccGame {
   moves: string[]; // SAN, in play order
 }
 
+/** Gold + neutrals only, so this article drops the site's rainbow section accents. */
+export const WCC_SECTION_ACCENTS = ['#e5c07b', '#9aa0a3', '#e8e6df', '#7d8590'] as const;
+
 export const WCC = {
   title: 'Gukesh vs Sindarov — World Chess Championship 2026',
   venue: 'Geneva, Switzerland',

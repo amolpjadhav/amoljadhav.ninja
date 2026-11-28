@@ -147,13 +147,16 @@ function decodeHeadingEntities(text: string): string {
     });
 }
 
-export function colorizeArticleSections(html: string): { html: string; headings: ArticleHeading[] } {
+export function colorizeArticleSections(
+  html: string,
+  accents: readonly string[] = SECTION_ACCENTS,
+): { html: string; headings: ArticleHeading[] } {
   const chunks = html.split(/(?=<h[1-3][ >])/i).filter((chunk) => chunk.trim().length > 0);
   const usedIds = new Set<string>();
   const headings: ArticleHeading[] = [];
 
   const processedChunks = chunks.map((chunk, i) => {
-    const accent = SECTION_ACCENTS[i % SECTION_ACCENTS.length];
+    const accent = accents[i % accents.length];
     const withId = chunk.replace(
       /<h([1-3])([^>]*)>([\s\S]*?)<\/h\1>/i,
       (full, level, attrs, inner) => {

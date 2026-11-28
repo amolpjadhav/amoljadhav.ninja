@@ -1,6 +1,6 @@
 'use client';
 
-import { WCC, WCC_GAMES, formatScore, matchScore, titleOdds } from '@/lib/chess/wcc2026';
+import { WCC, WCC_GAMES, formatScore, matchScore } from '@/lib/chess/wcc2026';
 
 // Two typefaces only: serif for names/headings, mono for all data.
 // Gold is reserved for the hero score and a winning game cell — nothing else.
@@ -38,7 +38,6 @@ function pointsLabel(p: number | null): string {
 
 export default function WccScoreboard() {
   const score = matchScore();
-  const odds = titleOdds();
   const played = WCC_GAMES.filter((g) => g.result !== null);
   const next = WCC_GAMES.find((g) => g.result === null);
   const decisive = played.filter((g) => g.result !== '1/2-1/2').length;
@@ -192,15 +191,16 @@ export default function WccScoreboard() {
           </a>
         ))}
         <span className="text-[11px] text-white/60 ml-1">
+          <a href="#whos-winning" className="underline underline-offset-2 hover:text-white">Who&rsquo;s winning</a>
+          {' · '}
+          <a href="#match-stats" className="underline underline-offset-2 hover:text-white">Stats</a>
+          {' · '}
           <a href="#schedule-and-results" className="underline underline-offset-2 hover:text-white">Schedule</a>
           {' · '}
-          <a href="#about-the-match" className="underline underline-offset-2 hover:text-white">About the match</a>
+          <a href="#about-the-match" className="underline underline-offset-2 hover:text-white">About</a>
         </span>
       </div>
 
-      <p className="text-xs text-white/65 mt-3">
-        Model: {odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%`} to win the title · Gukesh {Math.round(odds.gukesh * 100)}% · Sindarov {Math.round(odds.sindarov * 100)}% (model estimate — full chart in Who&rsquo;s winning below)
-      </p>
 
       {/* Status line */}
       <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs text-white/70">
