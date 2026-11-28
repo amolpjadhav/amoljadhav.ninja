@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { WCC_GAMES, formatScore, gameStartUtc, matchScore, titleOdds } from '@/lib/chess/wcc2026';
 
 /**
@@ -32,6 +32,32 @@ export default function WccBanner() {
 
   const leader = odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%`;
 
+  // Countdown to the next game's start, ticking every second on the client.
+  // Null until mounted so SSR (which has no reader clock) renders no timer.
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => {
+    if (!next) return;
+    const update = () => setNowMs(Date.now());
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [next]);
+
+  let countdown: string | null = null;
+  if (next && nowMs !== null) {
+    const diffSec = Math.floor((gameStartUtc(next).getTime() - nowMs) / 1000);
+    if (diffSec <= 0) {
+      countdown = `Game ${next.n} is under way`;
+    } else {
+      const d = Math.floor(diffSec / 86400);
+      const h = Math.floor((diffSec % 86400) / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+      const pad = (n: number) => String(n).padStart(2, '0');
+      countdown = d > 0 ? `starts in ${d}d ${h}h ${pad(m)}m` : `starts in ${h}h ${pad(m)}m ${pad(s)}s`;
+    }
+  }
+
   return (
     <section aria-label="World Chess Championship 2026" className="relative mt-8 animate-fadeIn">
       <Link
@@ -59,6 +85,9 @@ export default function WccBanner() {
               {next ? (
                 <>
                   Model: {leader} to win the title · Next: Game {next.n} · {nextLabel} · {next.white} White
+                  {countdown && (
+                    <span className="text-[#e2c27f]"> · {countdown}</span>
+                  )}
                 </>
               ) : (
                 <>Every game of the match, replayed move by move.</>
