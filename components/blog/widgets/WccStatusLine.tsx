@@ -34,13 +34,36 @@ export default function WccStatusLine() {
   }
 
   return (
-    <p className="not-prose font-mono text-sm md:text-base text-white/85 bg-[#1c1d20] border border-white/10 rounded-lg px-4 py-3 mb-6">
-      {segments.map((s, i) => (
-        <span key={i}>
-          {i > 0 && <span className="text-white/35"> · </span>}
-          {i === 0 ? <strong className="text-white/95">{s}</strong> : s}
-        </span>
-      ))}
-    </p>
+    <div className="not-prose font-mono bg-[#1c1d20] border border-white/10 rounded-lg px-4 py-3 mb-6">
+      <p className="text-sm md:text-base text-white/85">
+        {segments.map((s, i) => (
+          <span key={i}>
+            {i > 0 && <span className="text-white/35"> · </span>}
+            {i === 0 ? <strong className="text-white/95">{s}</strong> : s}
+          </span>
+        ))}
+      </p>
+      <nav aria-label="Games" className="flex flex-wrap items-center gap-x-1 gap-y-1.5 mt-2.5 pt-2.5 border-t border-white/[0.07]">
+        <span className="text-[11px] uppercase tracking-wide text-white/45 mr-1">Games:</span>
+        {WCC_GAMES.map((g) => {
+          const playedGame = g.result !== null;
+          return (
+            <a
+              key={g.n}
+              href={playedGame ? `#game-${g.n}` : '#schedule-and-results'}
+              title={playedGame ? `Game ${g.n} · ${g.date} · ${g.white} White · ${g.result}` : `Game ${g.n} · ${g.date} · ${g.white} White · not yet played`}
+              className={`text-xs px-2 py-1 rounded border transition-colors ${
+                playedGame
+                  ? 'border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/[0.14] hover:text-white'
+                  : 'border-white/[0.07] text-white/40 hover:text-white/70'
+              }`}
+            >
+              Game {g.n}
+              {playedGame && <span className="text-white/50"> · {g.result === '1/2-1/2' ? '½–½' : g.result}</span>}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
   );
 }
