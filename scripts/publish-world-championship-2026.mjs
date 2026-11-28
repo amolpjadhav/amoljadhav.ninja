@@ -198,14 +198,14 @@ async function main() {
     console.error('Refusing to publish: the HTML contains entities that will not survive serialisation.');
     process.exit(1);
   }
-  const expected = ['wcc-2026', 'wcc-scoreboard'];
+  const expected = ['wcc-2026', 'wcc-scoreboard', 'wcc-trend', 'wcc-status', 'wcc-schedule', 'wcc-stats'];
   const missing = expected.filter((w) => !widgets.includes(w));
   if (missing.length > 0) {
     console.error(`Refusing to publish: missing widgets: ${missing.join(', ')}`);
     process.exit(1);
   }
-  if (tables < 2) {
-    console.error('Refusing to publish: match-at-a-glance / schedule tables are missing.');
+  if (tables < 1) {
+    console.error('Refusing to publish: the About-the-match table is missing.');
     process.exit(1);
   }
   if (QUIZ.length !== 6) {

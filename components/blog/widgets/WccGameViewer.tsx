@@ -38,7 +38,72 @@ function NavBtn({ onClick, disabled, label, children }: { onClick: () => void; d
   );
 }
 
-export default function WccGameViewer({ game: gameProp }: { game?: string } = {}) {
+
+const PIECE_VALUE: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+// Simplified piece-square tables (from White's side, a8 first).
+const PST: Record<string, number[]> = {
+  p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+  n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+  b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+  r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 5,0,0,0,0,0,0,5, 0,0,0,5,5,0,0,0],
+  q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+  k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+};
+
+/** Quick static evaluation in pawns (material + piece placement). Positive = White better. */
+function staticEvalPawns(moves: string[], upto: number): number {
+  const chess = new Chess();
+  for (const san of moves.slice(0, upto)) chess.move(san);
+  let cp = 0;
+  const board = chess.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const cell = board[r][c];
+      if (!cell) continue;
+      const idx = cell.color === 'w' ? r * 8 + c : (7 - r) * 8 + c;
+      const v = PIECE_VALUE[cell.type] + (PST[cell.type]?.[idx] ?? 0);
+      cp += cell.color === 'w' ? v : -v;
+    }
+  }
+  return Math.max(-6, Math.min(6, cp / 100));
+}
+
+function EvalGraph({ moves, cursor, onJump }: { moves: string[]; cursor: number; onJump: (i: number) => void }) {
+  const evals = useMemo(() => {
+    const out = [0];
+    for (let i = 1; i <= moves.length; i++) out.push(staticEvalPawns(moves, i));
+    return out;
+  }, [moves]);
+  const W = 640;
+  const H = 120;
+  const sx = (i: number) => (i / Math.max(1, moves.length)) * W;
+  const sy = (v: number) => H / 2 - (v / 6) * (H / 2 - 6);
+  const path = evals.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+  return (
+    <div className="mt-4 bg-black/30 border border-white/[0.06] rounded-lg p-3">
+      <div className="flex justify-between text-[10px] uppercase tracking-wide text-white/50 mb-1">
+        <span>Advantage graph</span>
+        <span>White + / Black −</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto cursor-pointer" role="img" aria-label="Advantage across the game. Click to jump to that move."
+        onClick={(e) => {
+          const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
+          const ratio = (e.clientX - rect.left) / rect.width;
+          onJump(Math.round(ratio * moves.length));
+        }}>
+        <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />
+        <path d={path} fill="none" stroke="#9ec49a" strokeWidth={2} strokeLinejoin="round" />
+        <line x1={sx(cursor)} x2={sx(cursor)} y1={4} y2={H - 4} stroke="#e5c07b" strokeWidth={1.5} />
+        <circle cx={sx(cursor)} cy={sy(evals[cursor])} r={4} fill="#e5c07b" />
+      </svg>
+      <p className="text-[11px] text-white/50 mt-1">
+        Quick static evaluation (material + piece placement), not engine analysis. Gold marker = board position above. Click the graph to jump. Now: {evals[cursor] >= 0 ? '+' : ''}{evals[cursor].toFixed(2)}.
+      </p>
+    </div>
+  );
+}
+
+export default function WccGameViewer({ game: gameProp, collapsed, showEval }: { game?: string; collapsed?: string; showEval?: string } = {}) {
   const played = useMemo(() => WCC_GAMES.filter((g) => g.result !== null), []);
   // Embedded per game via <div data-widget="wcc-2026" data-game="1">: that
   // instance is locked to its game (no match header, no selector). Without
@@ -51,6 +116,7 @@ export default function WccGameViewer({ game: gameProp }: { game?: string } = {}
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [expanded, setExpanded] = useState(collapsed !== 'true');
   const moveListRef = useRef<HTMLDivElement>(null);
 
   const selectGame = useCallback((g: WccGame) => {
@@ -80,10 +146,20 @@ export default function WccGameViewer({ game: gameProp }: { game?: string } = {}
   const isAtEnd = cursor >= game.moves.length;
   const effectivePlaying = playing && !isAtEnd;
 
-  // Keep the current move visible in the move list.
+  // Keep the current move visible inside the move list. Scroll the list
+  // container itself — scrollIntoView here would also drag the whole page
+  // to the board on mount (every board did this, so the article jumped).
   useEffect(() => {
-    moveListRef.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [cursor, gameNo]);
+    if (!expanded) return;
+    const container = moveListRef.current;
+    const el = container?.querySelector<HTMLElement>('[data-current="true"]');
+    if (!container || !el) return;
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    if (eRect.top < cRect.top || eRect.bottom > cRect.bottom) {
+      container.scrollTop += eRect.top - cRect.top - cRect.height / 2 + eRect.height / 2;
+    }
+  }, [cursor, gameNo, expanded]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); setPlaying(false); setCursor((c) => Math.max(0, c - 1)); }
@@ -122,6 +198,26 @@ export default function WccGameViewer({ game: gameProp }: { game?: string } = {}
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  if (!expanded) {
+    const firstSentence = game.summary.split('. ')[0] + '.';
+    return (
+      <div className="not-prose bg-[#1c1d20] border border-white/10 rounded-xl px-5 py-4 my-6 flex flex-wrap items-center gap-3">
+        <div className="flex-1 min-w-[220px]">
+          <p className="text-sm text-white/90 font-medium">
+            Game {game.n} · {game.date} · {game.white} White · {game.result} · {Math.ceil(game.moves.length / 2)} moves
+          </p>
+          <p className="text-sm text-white/60 leading-relaxed mt-0.5">{firstSentence}</p>
+        </div>
+        <button
+          onClick={() => setExpanded(true)}
+          className="text-xs font-semibold px-4 py-2 rounded-md bg-white text-black hover:bg-[#e5c07b] active:scale-[0.98] transition-all"
+        >
+          ▶ Replay Game {game.n}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="not-prose bg-[#1c1d20] border border-white/10 rounded-xl p-5 md:p-6 my-6" onKeyDown={onKeyDown}>
@@ -188,6 +284,7 @@ export default function WccGameViewer({ game: gameProp }: { game?: string } = {}
       </div>
 
       {game.result ? (
+        <>
         <div className="flex flex-col md:flex-row gap-5">
           {/* Board */}
           <div className="shrink-0 mx-auto md:mx-0" style={{ width: 'min(88vw, 400px)' }}>
@@ -273,6 +370,8 @@ export default function WccGameViewer({ game: gameProp }: { game?: string } = {}
             </div>
           </div>
         </div>
+        {showEval === 'true' && <EvalGraph moves={game.moves} cursor={cursor} onJump={(i) => { setPlaying(false); setCursor(i); }} />}
+        </>
       ) : (
         <p className="text-sm text-white/50 bg-black/20 border border-white/[0.06] rounded-lg px-4 py-3">
           Not yet played — {game.date}, 15:00 Geneva (14:00 UTC, 19:30 IST, 09:00 EST). The board and full move list will appear here as soon as the game finishes. Games start at the same time every playing day; rest days fall after every three games.

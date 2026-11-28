@@ -1,6 +1,6 @@
 'use client';
 
-import { WCC, WCC_GAMES, formatScore, matchScore } from '@/lib/chess/wcc2026';
+import { WCC, WCC_GAMES, formatScore, matchScore, titleOdds } from '@/lib/chess/wcc2026';
 
 // Two typefaces only: serif for names/headings, mono for all data.
 // Gold is reserved for the hero score and a winning game cell — nothing else.
@@ -17,6 +17,18 @@ function pointsInGame(player: 'Gukesh' | 'Sindarov', result: string | null, whit
   return winner === player ? 1 : 0;
 }
 
+const CHIP_LABELS: Record<number, string> = { 1: 'Berlin', 2: 'London', 3: 'Rio fight' };
+
+function chipLabel(opening: string, n: number): string {
+  if (CHIP_LABELS[n]) return CHIP_LABELS[n];
+  const tail = opening.split('—')[1]?.split(',')[0]?.trim();
+  return tail || opening;
+}
+
+function chipResult(result: string): string {
+  return result === '1/2-1/2' ? '½–½' : result;
+}
+
 function pointsLabel(p: number | null): string {
   if (p === null) return '·';
   if (p === 1) return '1';
@@ -26,6 +38,7 @@ function pointsLabel(p: number | null): string {
 
 export default function WccScoreboard() {
   const score = matchScore();
+  const odds = titleOdds();
   const played = WCC_GAMES.filter((g) => g.result !== null);
   const next = WCC_GAMES.find((g) => g.result === null);
   const decisive = played.filter((g) => g.result !== '1/2-1/2').length;
@@ -139,6 +152,7 @@ export default function WccScoreboard() {
                     const hadWhite = g.white === pl.key;
                     return (
                       <td key={g.n} className="py-1 px-0">
+                        <a href={g.result ? `#game-${g.n}` : '#schedule-and-results'} className="inline-block rounded hover:ring-1 hover:ring-white/40" aria-label={g.result ? `Jump to Game ${g.n}` : `Game ${g.n} schedule`}>
                         <span
                           title={g.result ? `Game ${g.n}: ${g.white} White, ${g.result}` : `Game ${g.n}: ${g.date}, ${g.white} White — not yet played`}
                           className={`inline-flex flex-col items-center justify-center w-5 h-6 rounded text-[10px] ${
@@ -153,6 +167,7 @@ export default function WccScoreboard() {
                           {pointsLabel(p)}
                           <span className={`w-1.5 h-1.5 rounded-full mt-px ${hadWhite ? 'bg-white border border-black/40' : 'bg-transparent border border-white/70'}`} />
                         </span>
+                        </a>
                       </td>
                     );
                   })}
@@ -164,6 +179,28 @@ export default function WccScoreboard() {
         </table>
         <p className="text-[10px] text-white/60 px-2 pt-0.5">Filled dot = had White · ring = had Black · gold cell = a win.</p>
       </div>
+
+      {/* Index: newest game first, each chip jumps to that game's board */}
+      <div className="hidden sm:flex flex-wrap items-center gap-1.5 mt-3">
+        {[...played].reverse().map((g) => (
+          <a
+            key={g.n}
+            href={`#game-${g.n}`}
+            className="text-[11px] px-2 py-1 rounded border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/[0.14] hover:text-white transition-colors"
+          >
+            G{g.n} {chipResult(g.result as string)} · {chipLabel(g.opening, g.n)}
+          </a>
+        ))}
+        <span className="text-[11px] text-white/60 ml-1">
+          <a href="#schedule-and-results" className="underline underline-offset-2 hover:text-white">Schedule</a>
+          {' · '}
+          <a href="#about-the-match" className="underline underline-offset-2 hover:text-white">About the match</a>
+        </span>
+      </div>
+
+      <p className="text-xs text-white/65 mt-3">
+        Model: {odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%`} to win the title · Gukesh {Math.round(odds.gukesh * 100)}% · Sindarov {Math.round(odds.sindarov * 100)}% (model estimate — full chart in Who&rsquo;s winning below)
+      </p>
 
       {/* Status line */}
       <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs text-white/70">

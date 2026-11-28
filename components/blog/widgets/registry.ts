@@ -79,6 +79,10 @@ import BookFinderWidget from './BookFinderWidget';
 import PodcastTrendingWidget from './PodcastTrendingWidget';
 import WccGameViewer from './WccGameViewer';
 import WccScoreboard from './WccScoreboard';
+import WccTrend from './WccTrend';
+import WccStatusLine from './WccStatusLine';
+import WccSchedule from './WccSchedule';
+import WccStats from './WccStats';
 
 // Article content (stored as HTML in Supabase) can embed a widget by
 // including a placeholder element with a matching data-widget value, e.g.:
@@ -164,4 +168,8 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'podcast-trending': PodcastTrendingWidget,
   'wcc-2026': WccGameViewer,
   'wcc-scoreboard': WccScoreboard,
+  'wcc-trend': WccTrend,
+  'wcc-status': WccStatusLine,
+  'wcc-schedule': WccSchedule,
+  'wcc-stats': WccStats,
 };

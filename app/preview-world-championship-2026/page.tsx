@@ -76,10 +76,26 @@ const QUIZ: QuizQuestion[] = [
   },
 ];
 
-const CONTENT = `<p>The World Chess Championship is on. In Geneva, defending champion <strong>Gukesh Dommaraju</strong> of India (18 when he won the title in Singapore in 2024, now rated 2710) faces challenger <strong>Javokhir Sindarov</strong> of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games between 24 November and 11 December decide it: first to 7½ points is world champion, and 7–7 sends the match to rapid tiebreaks on 12 December.</p>
+const CONTENT = `<div data-widget="wcc-status" id="status"></div>
+<p>The World Chess Championship is on. In Geneva, defending champion <strong>Gukesh Dommaraju</strong> of India (18 when he won the title in Singapore in 2024, now rated 2710) faces challenger <strong>Javokhir Sindarov</strong> of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games between 24 November and 11 December decide it: first to 7½ points is world champion, and 7–7 sends the match to rapid tiebreaks on 12 December.</p>
 <p>This article follows the whole match. Every finished game is here with its full move list on its own interactive board, newest game first — step through it move by move, jump to any move, play it through automatically, flip the board, or take the PGN away with you. This page is updated after every game.</p>
 <div data-widget="wcc-scoreboard" id="scoreboard"></div>
-<h3>The match at a glance</h3>
+
+<h3>Game 3 — The Rio de Janeiro fight (60 moves, draw)</h3>
+<div data-widget="wcc-2026" data-game="3" id="game-3" data-show-eval="true" style="scroll-margin-top:96px"></div>
+<h3>Who’s winning?</h3>
+<div data-widget="wcc-trend" id="trend"></div>
+<h3>Game 2 — Twenty moves of London (20 moves, draw)</h3>
+<div data-widget="wcc-2026" data-game="2" id="game-2" data-collapsed="true" style="scroll-margin-top:96px"></div>
+<h3>Game 1 — Sindarov holds the Berlin (38 moves, draw)</h3>
+<div data-widget="wcc-2026" data-game="1" id="game-1" data-collapsed="true" style="scroll-margin-top:96px"></div>
+<h3>Match stats</h3>
+<div data-widget="wcc-stats" id="stats"></div>
+
+<h3>Schedule and results</h3>
+<div data-widget="wcc-schedule" id="schedule"></div>
+
+<h3>About the match</h3>
 <table>
 <tbody>
 <tr><td>Players</td><td>Gukesh Dommaraju (India, champion, 2710) vs Javokhir Sindarov (Uzbekistan, challenger, 2782)</td></tr>
@@ -92,42 +108,13 @@ const CONTENT = `<p>The World Chess Championship is on. In Geneva, defending cha
 </tbody>
 </table>
 <p>Gukesh won the title in December 2024 as an 18-year-old, the youngest undisputed champion in history. Sindarov earned this match by winning the Candidates — and at 2782 he arrives near the top of the November list, rated above the champion. That inversion is the story of the match: the champion has the experience of a title fight, the challenger has the higher rating and the momentum.</p>
-
-<h3>Game 3 — The Rio de Janeiro fight (60 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="3" id="game-3"></div>
-<h3>Game 2 — Twenty moves of London (20 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="2" id="game-2"></div>
-<h3>Game 1 — Sindarov holds the Berlin (38 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="1" id="game-1"></div>
-
-<h3>Schedule and results</h3>
-<table>
-<thead><tr><th>Game</th><th>Date</th><th>White</th><th>Result</th><th>Running score</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>Tue 24 Nov</td><td>Sindarov</td><td>½–½ (38 moves, Berlin)</td><td>½–½</td></tr>
-<tr><td>2</td><td>Wed 25 Nov</td><td>Gukesh</td><td>½–½ (20 moves, London)</td><td>1–1</td></tr>
-<tr><td>3</td><td>Thu 26 Nov</td><td>Sindarov</td><td>½–½ (60 moves, Berlin)</td><td>1½–1½</td></tr>
-<tr><td>4</td><td>Sat 28 Nov</td><td>Gukesh</td><td>To be played</td><td>—</td></tr>
-<tr><td>5</td><td>Sun 29 Nov</td><td>Sindarov</td><td>To be played</td><td>—</td></tr>
-<tr><td>6</td><td>Mon 30 Nov</td><td>Gukesh</td><td>To be played</td><td>—</td></tr>
-<tr><td>7</td><td>Wed 2 Dec</td><td>Sindarov</td><td>To be played</td><td>—</td></tr>
-<tr><td>8</td><td>Thu 3 Dec</td><td>Gukesh</td><td>To be played</td><td>—</td></tr>
-<tr><td>9</td><td>Fri 4 Dec</td><td>Sindarov</td><td>To be played</td><td>—</td></tr>
-<tr><td>10</td><td>Sun 6 Dec</td><td>Gukesh</td><td>To be played</td><td>—</td></tr>
-<tr><td>11</td><td>Mon 7 Dec</td><td>Sindarov</td><td>To be played</td><td>—</td></tr>
-<tr><td>12</td><td>Tue 8 Dec</td><td>Gukesh</td><td>To be played</td><td>—</td></tr>
-<tr><td>13</td><td>Thu 10 Dec</td><td>Sindarov</td><td>To be played</td><td>—</td></tr>
-<tr><td>14</td><td>Fri 11 Dec</td><td>Gukesh</td><td>To be played</td><td>—</td></tr>
-<tr><td>TB</td><td>Sat 12 Dec</td><td>—</td><td>Tiebreaks if 7–7</td><td>—</td></tr>
-</tbody>
-</table>
-<p>Every game starts at 15:00 Geneva time. Rest days fall on 27 November, 1, 5 and 9 December.</p>
-
-<h3>How to follow along</h3>
+<h3>How to follow and learn</h3>
 <p>Each game above has its own board. The arrows step one move at a time, the outer arrows jump to the start or the final position, and the play button runs the whole game through at reading speed. Click any move in the list to jump straight to that position — the yellow notes under the board mark the moments that mattered. Flip the board to see it from Black's side, use your arrow keys once you've clicked the board, and copy or download the PGN if you want to analyse it in your own tools.</p>
+<p>Take the quiz: this article has a 6-question quiz (the “Take the quiz” button at the top) on the players, the format and the Berlin — or drill openings any time in the Chess Openings quiz.</p>
 <p>New here? The moves are written in algebraic notation — <code>e4</code>, <code>Nf3</code>, <code>O-O</code>. If that looks like code, it is, and it takes ten minutes to learn: start with the Chess Notation Trainer, then come back and read these games fluently.</p>
 <p>This page is updated after every game — bookmark it and check back after each round. Next up: Game 4 on Saturday 28 November, Gukesh with White.</p>
-<p><em>Moves sourced from The Week in Chess PGN file and cross-checked against ChessBase and Chess.com game reports. Ratings are the November 2026 FIDE list.</em></p>`;
+<h3>Sources</h3>
+<p>Game moves: The Week in Chess PGN file (wch26.pgn). Reports cross-checked against ChessBase and Chess.com. Official event: FIDE World Championship (worldchampionship.fide.com). Ratings: FIDE November 2026 list. Title odds: this site’s Elo Monte Carlo model (10,000 simulations, assumptions printed with the chart).</p>`;
 
 export default function PreviewWorldChampionship2026() {
   const { html: contentHtml, headings } = colorizeArticleSections(CONTENT);
