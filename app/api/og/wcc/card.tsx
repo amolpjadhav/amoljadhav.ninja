@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { Chess } from 'chess.js';
-import { WCC, WCC_GAMES, gameByNumber, matchScore, resultLabel, runningScoreAfter } from '@/lib/chess/wcc2026';
+import { WCC, WCC_GAMES, formatScore, gameByNumber, matchScore, resultLabel, runningScoreAfter, titleOdds } from '@/lib/chess/wcc2026';
 
 // Share card for the World Championship 2026 article (X / social previews).
 // Score, game strip and next-game line all derive from lib/chess/wcc2026,
@@ -21,28 +21,6 @@ const DARK_SQ = '#769656';
 
 function decimal(n: number): string {
   return Number.isInteger(n) ? `${n}` : n.toFixed(1);
-}
-
-function MiniBoard() {
-  const rows = [];
-  for (let r = 0; r < 8; r++) {
-    const cells = [];
-    for (let c = 0; c < 8; c++) {
-      cells.push(
-        <div key={`${r}-${c}`} style={{ width: 26, height: 26, background: (r + c) % 2 === 1 ? DARK_SQ : LIGHT_SQ }} />,
-      );
-    }
-    rows.push(
-      <div key={r} style={{ display: 'flex' }}>
-        {cells}
-      </div>,
-    );
-  }
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: 214, height: 214, borderRadius: 10, overflow: 'hidden', border: '3px solid #3a3a3a' }}>
-      {rows}
-    </div>
-  );
 }
 
 const PIECE_LETTER: Record<string, string> = { k: 'K', q: 'Q', r: 'R', b: 'B', n: 'N', p: 'P' };
@@ -156,85 +134,243 @@ export function buildWccGameOgImage(gameNo: number): ImageResponse | null {
   );
 }
 
-export function buildWccOgImage(): ImageResponse {
+// ---------------------------------------------------------------------------
+// Match share card (rebuilt layout): kicker + AFTER GAME N, one-line score
+// with the ½ glyph (Inter loaded for it), played-game chips + dashed next
+// chip, one model hook line, and the latest game's final position as SVG.
+// Content ends above y=520: the bottom 110px stays empty for X's overlay.
+// ---------------------------------------------------------------------------
+
+async function fontCss(family: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@400;700&display=swap`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; og-image/1.0)' },
+    });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch {
+    return null;
+  }
+}
+
+function pickFontUrl(css: string, codepoint: number): string | null {
+  const blocks = css.match(/@font-face\s*\{[^}]+\}/g) ?? [];
+  for (const b of blocks) {
+    const url = b.match(/url\((https:\/\/[^)]+)\)/)?.[1];
+    const ranges = b.match(/unicode-range:\s*([^;]+);/)?.[1];
+    if (!url) continue;
+    if (!ranges) return url;
+    for (const part of ranges.split(',')) {
+      const m = part.trim().match(/U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?/);
+      if (!m) continue;
+      const lo = parseInt(m[1], 16);
+      const hi = m[2] ? parseInt(m[2], 16) : lo;
+      if (codepoint >= lo && codepoint <= hi) return url;
+    }
+  }
+  return null;
+}
+
+async function loadFont(family: string, codepoint: number): Promise<ArrayBuffer | null> {
+  const css = await fontCss(family);
+  if (!css) return null;
+  const url = pickFontUrl(css, codepoint);
+  if (!url) return null;
+  try {
+    const res = await fetch(url);
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}
+
+type OgFont = { name: string; data: ArrayBuffer; weight: 400 | 700; style: 'normal' };
+let fontsPromise: Promise<OgFont[]> | null = null;
+function loadOgFonts(): Promise<OgFont[]> {
+  fontsPromise ??= (async () => {
+    const [inter400, inter700, symbols] = await Promise.all([
+      loadFont('Inter', 0xbd),
+      loadFont('Inter', 0xbd),
+      loadFont('Noto Sans Symbols 2', 0x265a),
+    ]);
+    const fonts: OgFont[] = [];
+    if (inter400) fonts.push({ name: 'Inter', data: inter400, weight: 400, style: 'normal' });
+    if (inter700) fonts.push({ name: 'Inter', data: inter700, weight: 700, style: 'normal' });
+    if (symbols) fonts.push({ name: 'Noto Sans Symbols 2', data: symbols, weight: 400, style: 'normal' });
+    return fonts;
+  })();
+  return fontsPromise;
+}
+
+const PIECE_GLYPH: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+
+/**
+ * Latest game's final position: SVG squares with piece glyphs overlaid.
+ * (SVG <text> crashes satori's stream, so glyphs are HTML text in
+ * contrast circles positioned over the SVG board.)
+ */
+function FinalPositionSvg({ fen }: { fen: string }) {
+  const SIZE = 248;
+  const SQ = SIZE / 8;
+  const rows = fen.split(' ')[0].split('/');
+  const squares = [];
+  const pieces = [];
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r] ?? '') {
+      if (/\d/.test(ch)) {
+        for (let i = 0; i < Number(ch); i++) {
+          squares.push(<rect key={`s${r}-${c}`} x={c * SQ} y={r * SQ} width={SQ} height={SQ} fill={(r + c) % 2 === 1 ? DARK_SQ : LIGHT_SQ} />);
+          c++;
+        }
+      } else {
+        squares.push(<rect key={`s${r}-${c}`} x={c * SQ} y={r * SQ} width={SQ} height={SQ} fill={(r + c) % 2 === 1 ? DARK_SQ : LIGHT_SQ} />);
+        const isWhite = ch === ch.toUpperCase();
+        pieces.push(
+          <div
+            key={`p${r}-${c}`}
+            style={{
+              position: 'absolute',
+              left: c * SQ + 2,
+              top: r * SQ + 2,
+              width: SQ - 4,
+              height: SQ - 4,
+              borderRadius: (SQ - 4) / 2,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: isWhite ? '#f8f8f4' : '#191a1c',
+              border: isWhite ? '1px solid #191a1c' : '1px solid #f8f8f4',
+              color: isWhite ? '#191a1c' : '#f8f8f4',
+              fontSize: SQ * 0.52,
+              fontFamily: "'Noto Sans Symbols 2', sans-serif",
+              lineHeight: 1,
+            }}
+          >
+            {PIECE_GLYPH[ch.toLowerCase()]}
+          </div>,
+        );
+        c++;
+      }
+    }
+  }
+  return (
+    <div style={{ position: 'relative', width: SIZE, height: SIZE, borderRadius: 10, border: '3px solid #3a3a3a', overflow: 'hidden', display: 'flex' }}>
+      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
+        {squares}
+      </svg>
+      {pieces}
+    </div>
+  );
+}
+
+function resultText(result: string): string {
+  if (result === '1/2-1/2') return '½–½';
+  return result.replace('-', '–');
+}
+
+export async function buildWccOgImage(): Promise<ImageResponse> {
   const score = matchScore();
+  const odds = titleOdds();
   const played = WCC_GAMES.filter((g) => g.result !== null);
+  const latest = played[played.length - 1];
   const next = WCC_GAMES.find((g) => g.result === null);
-  const decisive = played.filter((g) => g.result !== '1/2-1/2').length;
+  const fonts = await loadOgFonts();
+  const leaderPct = Math.round(Math.max(odds.gukesh, odds.sindarov) * 100);
+  const leaderName = odds.sindarov >= odds.gukesh ? 'Sindarov' : 'Gukesh';
+  const nextWeekday = next ? next.date.split(' ')[0] : null;
 
   return new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', background: BG, padding: '48px 56px', fontFamily: 'monospace' }}>
+      <div
+        style={{
+          width: W,
+          height: H,
+          display: 'flex',
+          flexDirection: 'column',
+          background: BG,
+          padding: '44px 56px',
+          fontFamily: "'Inter', sans-serif",
+        }}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', fontSize: 22, letterSpacing: 3, color: GOLD }}>FIDE WORLD CHESS CHAMPIONSHIP 2026</div>
-          <div style={{ display: 'flex', fontSize: 20, color: MUTED }}>GENEVA</div>
+          <div style={{ display: 'flex', fontSize: 20, letterSpacing: 4, color: GOLD, fontWeight: 700 }}>
+            WORLD CHESS CHAMPIONSHIP 2026 · GENEVA
+          </div>
+          <div style={{ display: 'flex', fontSize: 20, letterSpacing: 2, color: MUTED }}>
+            {played.length > 0 ? `AFTER GAME ${played.length}` : 'BEFORE GAME 1'}
+          </div>
         </div>
 
-        <div style={{ display: 'flex', marginTop: 36, gap: 44 }}>
+        <div style={{ display: 'flex', marginTop: 34, gap: 40 }}>
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', fontSize: 34, color: INK, fontWeight: 700 }}>Gukesh Dommaraju</div>
-              <div style={{ display: 'flex', fontSize: 20, color: MUTED, marginTop: 4 }}>Champion - India - {WCC.champion.elo}</div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginTop: 22, marginBottom: 22 }}>
-              <div style={{ display: 'flex', fontSize: 96, fontWeight: 700, color: GOLD }}>{decimal(score.gukesh)}</div>
-              <div style={{ display: 'flex', fontSize: 64, color: '#565a5e', margin: '0 22px' }}>-</div>
-              <div style={{ display: 'flex', fontSize: 96, fontWeight: 700, color: GOLD }}>{decimal(score.sindarov)}</div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', fontSize: 34, color: INK, fontWeight: 700 }}>Javokhir Sindarov</div>
-              <div style={{ display: 'flex', fontSize: 20, color: MUTED, marginTop: 4 }}>Challenger - Uzbekistan - {WCC.challenger.elo}</div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <MiniBoard />
-            <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 12 }}>
-              {played.length > 0 ? `AFTER GAME ${played.length}` : 'STARTS 24 NOV'}
-            </div>
-          </div>
-        </div>
-
-        {/* Game strip */}
-        <div style={{ display: 'flex', marginTop: 34, gap: 6 }}>
-          {WCC_GAMES.map((g) => (
-            <div
-              key={g.n}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                width: 68,
-                padding: '8px 0',
-                borderRadius: 8,
-                background: g.result ? PANEL : 'transparent',
-                border: g.result ? '1px solid #33353a' : '1px dashed #33353a',
-              }}
-            >
-              <div style={{ display: 'flex', fontSize: 15, color: MUTED }}>G{g.n}</div>
-              <div style={{ display: 'flex', fontSize: 19, color: g.result ? INK : '#55585c', fontWeight: 700 }}>
-                {g.result === '1/2-1/2' ? 'DRAW' : g.result === null ? '--' : g.result}
+            <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+                <div style={{ display: 'flex', fontSize: 38, fontWeight: 700, color: INK, letterSpacing: 1 }}>GUKESH</div>
+                <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 4 }}>Champion</div>
+              </div>
+              <div style={{ display: 'flex', fontSize: 104, fontWeight: 700, color: GOLD, lineHeight: 1, margin: '0 20px', flexShrink: 0 }}>
+                {formatScore(score.gukesh)} – {formatScore(score.sindarov)}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+                <div style={{ display: 'flex', fontSize: 38, fontWeight: 700, color: INK, letterSpacing: 1 }}>SINDAROV</div>
+                <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 4 }}>Challenger</div>
               </div>
             </div>
-          ))}
-        </div>
 
-        <div style={{ display: 'flex', marginTop: 26, fontSize: 21, color: MUTED }}>
-          <div style={{ display: 'flex' }}>
-            {played.length} played - {played.length - decisive} draws - {decisive} decisive - first to 7.5
-            {next ? ` - Next: Game ${next.n}, ${next.date}, ${next.white} White` : ''}
+            <div style={{ display: 'flex', marginTop: 30, gap: 8, flexWrap: 'wrap' }}>
+              {played.map((g) => (
+                <div
+                  key={g.n}
+                  style={{
+                    display: 'flex',
+                    padding: '7px 12px',
+                    borderRadius: 8,
+                    background: PANEL,
+                    border: '1px solid #33353a',
+                    fontSize: 20,
+                    color: INK,
+                  }}
+                >
+                  G{g.n} {resultText(g.result as string)}
+                </div>
+              ))}
+              {next && (
+                <div
+                  style={{
+                    display: 'flex',
+                    padding: '7px 12px',
+                    borderRadius: 8,
+                    border: '1px dashed #e2c27f',
+                    fontSize: 20,
+                    color: GOLD,
+                  }}
+                >
+                  G{next.n} {nextWeekday}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', marginTop: 26, fontSize: 25, color: INK }}>
+              Model: {leaderName} {leaderPct}%{next ? ` · Game ${next.n} ${nextWeekday}` : ' · Final result'}
+            </div>
           </div>
-        </div>
-        <div style={{ display: 'flex', marginTop: 10, fontSize: 21, color: INK }}>
-          <div style={{ display: 'flex' }}>Every game, move by move - www.amoljadhav.ai/blog/world-championship-2026</div>
+
+          {latest?.finalFen && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <FinalPositionSvg fen={latest.finalFen} />
+              <div style={{ display: 'flex', fontSize: 17, color: MUTED, marginTop: 10 }}>
+                Game {latest.n} · {Math.ceil(latest.moves.length / 2)} moves · {resultLabel(latest)}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     ),
     {
       width: W,
       height: H,
+      fonts: fonts.length ? fonts : undefined,
       headers: { 'Cache-Control': 'public, max-age=3600' },
     },
   );

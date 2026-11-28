@@ -18,6 +18,8 @@ export interface WccGame {
   eco: string;
   opening: string;
   summary: string;
+  /** Final position (FEN) once played — used by the OG share card. */
+  finalFen?: string;
   /** Sparse notes keyed by half-move index (1 = after White's first move). */
   keyMoments: Record<number, string>;
   moves: string[]; // SAN, in play order
@@ -45,6 +47,7 @@ export const WCC_GAMES: WccGame[] = [
     white: 'Sindarov',
     black: 'Gukesh',
     result: '1/2-1/2',
+    finalFen: 'r2r2k1/1pp2p2/2n4B/2p4R/2P3P1/1PbN3P/8/3R2K1 w - - 13 39',
     eco: 'C67',
     opening: 'Ruy Lopez — Berlin Defence, Open Variation',
     summary:
@@ -64,6 +67,7 @@ export const WCC_GAMES: WccGame[] = [
     white: 'Gukesh',
     black: 'Sindarov',
     result: '1/2-1/2',
+    finalFen: '2rqbrk1/pp2b1pp/4pn2/2pp1p2/P2P4/2PBPPB1/1P1NQ1PP/R4RK1 w - - 9 21',
     eco: 'D02',
     opening: 'Queen’s Pawn Game — London System',
     summary:
@@ -83,6 +87,7 @@ export const WCC_GAMES: WccGame[] = [
     white: 'Sindarov',
     black: 'Gukesh',
     result: '1/2-1/2',
+    finalFen: '8/8/b7/2p4p/P6P/2Kp1k2/3B4/8 w - - 11 61',
     eco: 'C67',
     opening: 'Ruy Lopez — Berlin Defence, Rio de Janeiro Variation',
     summary:

@@ -116,7 +116,7 @@ export async function generateMetadata({
         twitter: { card: 'summary_large_image', title: gameTitle, description: gameDescription, images: gameImages.map((i) => i.url) },
       };
     }
-    const wccImages = [{ url: `${SITE_URL}/blog/${slug}/opengraph-image?g=${playedCount}`, width: 1200, height: 630, alt: post.title }];
+    const wccImages = [{ url: `${SITE_URL}/blog/${slug}/opengraph-image?after=${playedCount}`, width: 1200, height: 630, alt: post.title }];
     return {
       ...fallback,
       openGraph: { title: post.title, description: post.excerpt, type: 'article', images: wccImages },
