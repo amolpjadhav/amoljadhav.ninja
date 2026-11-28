@@ -7,8 +7,6 @@ import { WCC, WCC_GAMES, formatScore, gameStartUtc, matchScore, titleOdds } from
 // Gold is reserved for the hero score and a winning game cell — nothing else.
 
 const GOLD = '#e5c07b';
-const BAR_GUKESH = '#e8e6df';
-const BAR_SINDAROV = '#7d8590';
 
 /** Points a player scored in one game: 1, 0.5, 0, or null if not played. */
 function pointsInGame(player: 'Gukesh' | 'Sindarov', result: string | null, white: string): number | null {
@@ -69,9 +67,9 @@ export default function WccScoreboard() {
       {/* Tug-of-war: points from each end, marker at the 7½ title line */}
       <div className="mb-4 px-0.5">
         <div className="relative h-3 rounded-full bg-white/[0.07] overflow-visible flex">
-          <div className="h-full rounded-l-full" style={{ width: `${(score.gukesh / totalPossible) * 100}%`, background: BAR_GUKESH }} />
+          <div className="h-full rounded-l-full" style={{ width: `${(score.gukesh / totalPossible) * 100}%`, background: 'var(--wp-gukesh)' }} />
           <div className="h-full flex-1" />
-          <div className="h-full rounded-r-full" style={{ width: `${(score.sindarov / totalPossible) * 100}%`, background: BAR_SINDAROV }} />
+          <div className="h-full rounded-r-full" style={{ width: `${(score.sindarov / totalPossible) * 100}%`, background: 'var(--wp-sindarov)' }} />
           <div
             className="absolute -top-1 -bottom-1 w-px bg-white/80"
             style={{ left: `${(7.5 / totalPossible) * 100}%` }}
@@ -89,32 +87,9 @@ export default function WccScoreboard() {
         </div>
       </div>
 
-      {/* Mobile: one chip per game (shown under 640px instead of the table) */}
-      <div className="flex flex-wrap gap-1.5 sm:hidden mb-1">
-        {WCC_GAMES.map((g) => {
-          const isPlayed = g.result !== null;
-          return (
-            <span
-              key={g.n}
-              title={`Game ${g.n} · ${g.date} · ${g.white} White${g.result ? ` · ${g.result}` : ' · not yet played'}`}
-              className={`inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded border ${
-                isPlayed ? 'border-white/15 bg-white/[0.06] text-white/90' : 'border-white/[0.07] text-white/50 opacity-60'
-              }`}
-            >
-              G{g.n} {g.result ?? g.date.replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /, '')}
-              <span className="inline-flex items-center gap-1 text-white/70">
-                <span className="w-2 h-2 rounded-full bg-white border border-black/50 inline-block" aria-hidden />
-                {g.white === 'Gukesh' ? 'G' : 'S'}
-              </span>
-            </span>
-          );
-        })}
-        <span className="w-full text-[10px] text-white/60 mt-1">Filled dot + initial: who had White. Gold in the full table marks a win.</span>
-      </div>
-
-      {/* Game-by-game grid (640px and up) */}
-      <div className="hidden sm:block bg-black/30 border border-white/[0.06] rounded-lg px-1.5 pt-0.5 pb-1">
-        <table className="w-full text-center" style={{ tableLayout: 'fixed' }}>
+      {/* Game-by-game grid — scrolls horizontally on narrow screens */}
+      <div className="overflow-x-auto bg-black/30 border border-white/[0.06] rounded-lg px-1.5 pt-0.5 pb-1">
+        <table className="w-full text-center" style={{ tableLayout: 'fixed', minWidth: 620 }}>
           <colgroup>
             <col style={{ width: 108 }} />
             {WCC_GAMES.map((g) => (
@@ -125,11 +100,24 @@ export default function WccScoreboard() {
           <thead>
             <tr className="text-[10px] text-white/60">
               <th className="text-left font-normal pl-2 py-1">Player</th>
-              {WCC_GAMES.map((g) => (
-                <th key={g.n} className="font-normal py-1 px-0" title={`Game ${g.n} · ${g.date} · ${g.white} White`}>
-                  {g.n}
-                </th>
-              ))}
+              {WCC_GAMES.map((g) =>
+                g.result !== null ? (
+                  <th key={g.n} className="font-normal py-1 px-0">
+                    <a
+                      href={`#game-${g.n}`}
+                      aria-label={`Game ${g.n}: ${g.result === '1/2-1/2' ? '½–½' : g.result}. Jump to game`}
+                      title={`Game ${g.n} · ${g.date} · ${g.white} White`}
+                      className="text-inherit underline decoration-dotted underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:text-white"
+                    >
+                      {g.n}
+                    </a>
+                  </th>
+                ) : (
+                  <th key={g.n} className="font-normal py-1 px-0" title={`Game ${g.n} · ${g.date} · ${g.white} White`}>
+                    {g.n}
+                  </th>
+                ),
+              )}
               <th className="font-normal py-1 text-white/75">Total</th>
             </tr>
           </thead>
@@ -145,24 +133,39 @@ export default function WccScoreboard() {
                   {WCC_GAMES.map((g) => {
                     const p = pointsInGame(pl.key, g.result, g.white);
                     const hadWhite = g.white === pl.key;
+                    const isPlayed = g.result !== null;
+                    const isNext = !isPlayed && next !== undefined && g.n === next.n;
+                    const chipContent = (
+                      <>
+                        {pointsLabel(p)}
+                        <span className={`w-1.5 h-1.5 rounded-full mt-px ${hadWhite ? 'bg-white border border-black/40' : 'bg-transparent border border-white/70'}`} />
+                      </>
+                    );
                     return (
                       <td key={g.n} className="py-1 px-0">
-                        <a href={g.result ? `#game-${g.n}` : '#schedule-and-results'} className="inline-block rounded hover:ring-1 hover:ring-white/40" aria-label={g.result ? `Jump to Game ${g.n}` : `Game ${g.n} schedule`}>
-                        <span
-                          title={g.result ? `Game ${g.n}: ${g.white} White, ${g.result}` : `Game ${g.n}: ${g.date}, ${g.white} White — not yet played`}
-                          className={`inline-flex flex-col items-center justify-center w-5 h-6 rounded text-[10px] ${
-                            p === null
-                              ? 'text-white/70 bg-white/[0.02] opacity-40'
-                              : p === 1
-                                ? 'text-black font-bold'
-                                : 'bg-white/[0.07] text-white/90'
-                          }`}
-                          style={p === 1 ? { background: GOLD } : undefined}
-                        >
-                          {pointsLabel(p)}
-                          <span className={`w-1.5 h-1.5 rounded-full mt-px ${hadWhite ? 'bg-white border border-black/40' : 'bg-transparent border border-white/70'}`} />
-                        </span>
-                        </a>
+                        {isPlayed ? (
+                          <a
+                            href={`#game-${g.n}`}
+                            aria-label={`Game ${g.n}: ${g.result === '1/2-1/2' ? '½–½' : g.result}. Jump to game`}
+                            title={`Game ${g.n}: ${g.white} White, ${g.result}`}
+                            className={`inline-flex flex-col items-center justify-center w-5 h-6 rounded text-[10px] border border-solid border-[#3a3d44] cursor-pointer hover:border-[#e2c27f] focus-visible:outline-none focus-visible:border-[#e2c27f] ${
+                              p === 1 ? 'text-black font-bold' : 'bg-white/[0.07] text-white/90 hover:bg-white/[0.14] focus-visible:bg-white/[0.14]'
+                            }`}
+                            style={p === 1 ? { background: GOLD } : undefined}
+                          >
+                            {chipContent}
+                          </a>
+                        ) : (
+                          <span
+                            title={`Game ${g.n}: ${g.date}, ${g.white} White — not yet played`}
+                            className={`inline-flex flex-col items-center justify-center w-5 h-6 rounded text-[10px] text-white/70 bg-white/[0.02] ${
+                              isNext ? 'border border-dashed opacity-100' : 'opacity-40'
+                            }`}
+                            style={isNext ? { borderColor: '#e2c27f' } : undefined}
+                          >
+                            {chipContent}
+                          </span>
+                        )}
                       </td>
                     );
                   })}
@@ -172,7 +175,7 @@ export default function WccScoreboard() {
             })}
           </tbody>
         </table>
-        <p className="text-[10px] text-white/60 px-2 pt-0.5">Filled dot = had White · ring = had Black · gold cell = a win.</p>
+        <p className="text-[10px] text-white/60 px-2 pt-0.5">Click a game to jump to it · filled dot = had White · ring = had Black · gold cell = a win.</p>
       </div>
 
       <div className="hidden sm:flex flex-wrap items-center gap-1.5 mt-3">

@@ -7,8 +7,8 @@ import { ODDS_CONFIG, WCC_GAMES, oddsHistory } from '@/lib/chess/wcc2026';
 // Exact Elo model (see lib): gold = Gukesh, warm white = Sindarov — the
 // trend line plots Sindarov's title chance with the 25–100% trust band.
 
-const GOLD = '#e2c27f';
-const OFFWHITE = '#e8e6df';
+const GOLD = 'var(--wp-gukesh)';
+const OFFWHITE = 'var(--wp-sindarov)';
 const MUTED = '#9a9ca3';
 const FAINT = '#6d7078';
 
@@ -43,7 +43,7 @@ export default function WccTrend() {
     <div className="not-prose bg-[#1b1c1f] border border-[#2e3036] rounded-2xl px-5 py-5 md:px-7 md:py-6 my-6 font-mono text-[#ecebe6]">
       <div className="flex justify-between gap-3 mb-4">
         <p className="text-xs uppercase tracking-[0.08em]" style={{ color: MUTED }}>
-          Who wins the match? · model estimate
+          Model estimate
         </p>
         <p className="text-xs uppercase tracking-[0.08em]" style={{ color: MUTED }}>
           {now.after === 0 ? 'Before Game 1' : `After Game ${now.after}`}
@@ -92,16 +92,15 @@ export default function WccTrend() {
             {i === 0 ? 'Start' : i}
           </text>
         ))}
-        <path d={band} fill={OFFWHITE} opacity={0.08} />
-        <path d={line} fill="none" stroke={OFFWHITE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={band} style={{ fill: OFFWHITE }} opacity={0.08} />
+        <path d={line} fill="none" style={{ stroke: OFFWHITE }} strokeWidth={2.5} strokeLinejoin="round" />
         {history.map((h, i) => (
           <circle
             key={i}
             cx={x(i)}
             cy={y(h.odds.sindarov)}
             r={i === history.length - 1 ? 5 : 3.5}
-            fill={i === history.length - 1 ? OFFWHITE : '#1b1c1f'}
-            stroke={OFFWHITE}
+            style={{ fill: i === history.length - 1 ? OFFWHITE : '#1b1c1f', stroke: OFFWHITE }}
             strokeWidth={2}
           >
             <title>{`${h.label}: Sindarov ${pct(h.odds.sindarov)} · Gukesh ${pct(h.odds.gukesh)}`}</title>

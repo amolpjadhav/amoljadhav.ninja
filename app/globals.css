@@ -5,6 +5,19 @@
   --foreground: #0aee3c;
   --matrix-green: #0aee3c;
   --dark-bg: #0a0a0a;
+  /* World Championship tracker player colours (single source, page level) */
+  --wp-gukesh: #e2c27f;
+  --wp-sindarov: #e8e6df;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Anchored game sections must clear the fixed header (~61px), the game
+   heading above the board (~45px) and a gap, so the title stays visible. */
+[id^="game-"] {
+  scroll-margin-top: 128px;
 }
 
 @theme inline {

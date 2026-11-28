@@ -81,11 +81,11 @@ const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Ge
 <div data-widget="wcc-trend" id="trend"></div>
 
 <h3>Game 3 — The Rio de Janeiro fight (60 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="3" id="game-3" data-show-eval="true" style="scroll-margin-top:96px"></div>
+<div data-widget="wcc-2026" data-game="3" id="game-3" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 2 — Twenty moves of London (20 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="2" id="game-2" data-collapsed="true" style="scroll-margin-top:96px"></div>
+<div data-widget="wcc-2026" data-game="2" id="game-2" data-collapsed="true" style="scroll-margin-top:128px"></div>
 <h3>Game 1 — Sindarov holds the Berlin (38 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="1" id="game-1" data-collapsed="true" style="scroll-margin-top:96px"></div>
+<div data-widget="wcc-2026" data-game="1" id="game-1" data-collapsed="true" style="scroll-margin-top:128px"></div>
 <h3>Match stats</h3>
 <div data-widget="wcc-stats" id="stats"></div>
 

@@ -285,9 +285,9 @@ export default function WccGameViewer({ game: gameProp, collapsed, showEval }: {
 
       {game.result ? (
         <>
-        <div className="flex flex-col md:flex-row gap-5">
+        <div className="flex flex-col md:flex-row gap-5 w-full min-w-0">
           {/* Board */}
-          <div className="shrink-0 mx-auto md:mx-0" style={{ width: 'min(88vw, 400px)' }}>
+          <div className="shrink-0 mx-auto md:mx-0" style={{ width: 'min(88vw, 400px)', maxWidth: '100%' }}>
             <div className="rounded-md overflow-hidden border-[3px] border-[#3a3a3a]" tabIndex={0} aria-label={`Game ${game.n} board. Use left and right arrow keys to step through moves.`}>
               <Chessboard
                 options={{
@@ -339,7 +339,7 @@ export default function WccGameViewer({ game: gameProp, collapsed, showEval }: {
           {/* Move list */}
           <div className="flex-1 min-w-0">
             <p className="text-[10px] uppercase tracking-wide text-white/40 mb-1.5">Moves — click any move to jump to it</p>
-            <div ref={moveListRef} className="bg-black/30 rounded-lg border border-white/[0.06] p-2 overflow-y-auto" style={{ maxHeight: 430 }}>
+            <div ref={moveListRef} className="bg-black/30 rounded-lg border border-white/[0.06] p-2 overflow-auto" style={{ maxHeight: 430 }}>
               <table className="w-full text-sm font-mono">
                 <tbody>
                   {pairs.map((p) => (
