@@ -1,6 +1,7 @@
 'use client';
 
-import { WCC, WCC_GAMES, formatScore, matchScore } from '@/lib/chess/wcc2026';
+import { useSyncExternalStore } from 'react';
+import { WCC, WCC_GAMES, formatScore, gameStartUtc, matchScore, titleOdds } from '@/lib/chess/wcc2026';
 
 // Two typefaces only: serif for names/headings, mono for all data.
 // Gold is reserved for the hero score and a winning game cell — nothing else.
@@ -17,18 +18,6 @@ function pointsInGame(player: 'Gukesh' | 'Sindarov', result: string | null, whit
   return winner === player ? 1 : 0;
 }
 
-const CHIP_LABELS: Record<number, string> = { 1: 'Berlin', 2: 'London', 3: 'Rio fight' };
-
-function chipLabel(opening: string, n: number): string {
-  if (CHIP_LABELS[n]) return CHIP_LABELS[n];
-  const tail = opening.split('—')[1]?.split(',')[0]?.trim();
-  return tail || opening;
-}
-
-function chipResult(result: string): string {
-  return result === '1/2-1/2' ? '½–½' : result;
-}
-
 function pointsLabel(p: number | null): string {
   if (p === null) return '·';
   if (p === 1) return '1';
@@ -38,6 +27,13 @@ function pointsLabel(p: number | null): string {
 
 export default function WccScoreboard() {
   const score = matchScore();
+  const odds = titleOdds();
+  // Reader's time zone after hydration; '' on the server (Geneva label shown).
+  const tz = useSyncExternalStore(
+    () => () => {},
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    () => '',
+  );
   const played = WCC_GAMES.filter((g) => g.result !== null);
   const next = WCC_GAMES.find((g) => g.result === null);
   const decisive = played.filter((g) => g.result !== '1/2-1/2').length;
@@ -179,18 +175,8 @@ export default function WccScoreboard() {
         <p className="text-[10px] text-white/60 px-2 pt-0.5">Filled dot = had White · ring = had Black · gold cell = a win.</p>
       </div>
 
-      {/* Index: newest game first, each chip jumps to that game's board */}
       <div className="hidden sm:flex flex-wrap items-center gap-1.5 mt-3">
-        {[...played].reverse().map((g) => (
-          <a
-            key={g.n}
-            href={`#game-${g.n}`}
-            className="text-[11px] px-2 py-1 rounded border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/[0.14] hover:text-white transition-colors"
-          >
-            G{g.n} {chipResult(g.result as string)} · {chipLabel(g.opening, g.n)}
-          </a>
-        ))}
-        <span className="text-[11px] text-white/60 ml-1">
+        <span className="text-[11px] text-white/60">
           <a href="#whos-winning" className="underline underline-offset-2 hover:text-white">Who&rsquo;s winning</a>
           {' · '}
           <a href="#match-stats" className="underline underline-offset-2 hover:text-white">Stats</a>
@@ -201,21 +187,26 @@ export default function WccScoreboard() {
         </span>
       </div>
 
-
       {/* Status line */}
       <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs text-white/70">
         <span>{played.length} played</span>
         <span>{played.length - decisive} draws</span>
         <span>{decisive} decisive</span>
         <span>{WCC_GAMES.length - played.length} to play</span>
-        {next ? (
-          <span className="text-white/90 font-semibold">
-            Next: Game {next.n} · {next.date} · {next.white} White · 15:00 Geneva
-          </span>
-        ) : (
-          <span className="text-white/90 font-semibold">Classical match complete</span>
-        )}
+        {!next && <span className="text-white/90 font-semibold">Classical match complete</span>}
       </div>
+      {next && (
+        <p className="text-xs text-white/75 mt-3">
+          Model: {odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%}`}
+          {' · '}Next: Game {next.n} ·{' '}
+          {tz
+            ? `${gameStartUtc(next).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })}, ${gameStartUtc(next).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz })} your time`
+            : `${next.date}, 15:00 Geneva`}
+          {' · '}
+          {next.white} White
+        </p>
+      )}
+
       <p className="text-sm text-white/70 font-serif leading-relaxed mt-2">
         {played.length === 3 && decisive === 0
           ? 'Three draws, but three very different draws — a Berlin endgame, a 20-move London, and a 60-move fight that nearly produced the first decisive result.'

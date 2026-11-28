@@ -1,10 +1,8 @@
 import { colorizeArticleSections } from '@/lib/blog-content';
-import { categoryColor } from '@/lib/categoryColors';
 import ArticleContent from '@/components/blog/ArticleContent';
 import QuizModal from '@/components/blog/QuizModal';
 import Header from '@/components/layout/Header';
 import type { QuizQuestion } from '@/types/database';
-import WccStatusLine from '@/components/blog/widgets/WccStatusLine';
 import { WCC_SECTION_ACCENTS } from '@/lib/chess/wcc2026';
 
 // LOCAL-ONLY PREVIEW — not wired to Supabase, not linked from the site.
@@ -117,8 +115,8 @@ const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Ge
 <p>Game moves: The Week in Chess PGN file (wch26.pgn). Reports cross-checked against ChessBase and Chess.com. Official event: FIDE World Championship (worldchampionship.fide.com). Ratings: FIDE November 2026 list. Title odds: this site’s Elo Monte Carlo model (10,000 simulations, assumptions printed with the chart).</p>`;
 
 export default function PreviewWorldChampionship2026() {
-  const { html: contentHtml } = colorizeArticleSections(CONTENT, WCC_SECTION_ACCENTS);
-  const accent = categoryColor(CATEGORY);
+  const { html: contentHtml } = colorizeArticleSections(CONTENT, WCC_SECTION_ACCENTS, { bareLead: true });
+  const accent = '#e5c07b'; // gold, matching the live article's tracker palette
 
   return (
     <>
@@ -133,11 +131,11 @@ export default function PreviewWorldChampionship2026() {
               {CATEGORY} · DRAFT PREVIEW
             </span>
             <h1 className="font-serif text-2xl md:text-3xl font-bold text-white/95 leading-tight mb-4">{TITLE}</h1>
+            <p className="font-mono text-sm text-white/45">Updated after Game 3 · {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · 8 min read</p>
           </div>
 
           <QuizModal questions={QUIZ} accent={accent} title={TITLE} slug="preview-world-championship-2026" />
 
-          <WccStatusLine />
           <ArticleContent html={contentHtml} category={CATEGORY} />
         </article>
       </main>

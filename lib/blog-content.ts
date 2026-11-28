@@ -150,6 +150,7 @@ function decodeHeadingEntities(text: string): string {
 export function colorizeArticleSections(
   html: string,
   accents: readonly string[] = SECTION_ACCENTS,
+  opts?: { bareLead?: boolean },
 ): { html: string; headings: ArticleHeading[] } {
   const chunks = html.split(/(?=<h[1-3][ >])/i).filter((chunk) => chunk.trim().length > 0);
   const usedIds = new Set<string>();
@@ -176,6 +177,10 @@ export function colorizeArticleSections(
         return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
       }
     );
+    // bareLead: the chunk before the first heading renders without the
+    // callout card (live trackers whose lead is a one-line intro followed
+    // by their own card widget — avoids a card nested inside a callout).
+    if (opts?.bareLead && i === 0 && !/<h[1-3][ >]/i.test(chunk)) return withId;
     return `<div class="article-section" style="--accent:${accent}">${withId}</div>`;
   });
 

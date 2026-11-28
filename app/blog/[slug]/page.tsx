@@ -35,7 +35,6 @@ import ViewCounter from '@/components/blog/ViewCounter';
 import QuizModal from '@/components/blog/QuizModal';
 import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
-import WccStatusLine from '@/components/blog/widgets/WccStatusLine';
 import SubscribeForm from '@/components/blog/SubscribeForm';
 
 export const revalidate = 60;
@@ -307,9 +306,11 @@ export default async function BlogPostPage({
   }
 
   const isWcc = slug === WCC_SLUG;
-  const wccAccents = isWcc ? (await import('@/lib/chess/wcc2026')).WCC_SECTION_ACCENTS : null;
+  const wccLib = isWcc ? await import('@/lib/chess/wcc2026') : null;
+  const wccAccents = wccLib?.WCC_SECTION_ACCENTS ?? null;
+  const WCC_PLAYED_COUNT = wccLib ? wccLib.WCC_GAMES.filter((g) => g.result !== null).length : 0;
   const { html: contentHtml, headings } = wccAccents
-    ? colorizeArticleSections(post.content, wccAccents)
+    ? colorizeArticleSections(post.content, wccAccents, { bareLead: true })
     : colorizeArticleSections(post.content);
   const isLookup = slug === STOCK_LOOKUP_SLUG;
   const isPodcast = slug === PODCAST_SLUG;
@@ -342,8 +343,8 @@ export default async function BlogPostPage({
               <span
                 className="inline-block text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded mb-3"
                 style={{
-                  color: categoryColor(post.category),
-                  background: `${categoryColor(post.category)}22`,
+                  color: isWcc ? '#e5c07b' : categoryColor(post.category),
+                  background: `${isWcc ? '#e5c07b' : categoryColor(post.category)}22`,
                 }}
               >
                 {post.category}
@@ -375,11 +376,27 @@ export default async function BlogPostPage({
 
             {!isLookup && !isPodcast && (
               <div className="flex gap-3 items-center text-white/45 text-sm">
-                <span>{formatDate(post.created_at)}</span>
-                {post.read_time && (
+                {isWcc ? (
                   <>
+                    <span>Updated after Game {WCC_PLAYED_COUNT}</span>
                     <span aria-hidden>·</span>
-                    <span>{post.read_time} min read</span>
+                    <span>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                    {post.read_time && (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span>{post.read_time} min read</span>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span>{formatDate(post.created_at)}</span>
+                    {post.read_time && (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span>{post.read_time} min read</span>
+                      </>
+                    )}
                   </>
                 )}
               </div>
@@ -393,8 +410,6 @@ export default async function BlogPostPage({
               </div>
             )}
           </div>
-
-          {isWcc && <WccStatusLine />}
 
           {!isTickerPage && !isWcc && <TableOfContents headings={headings} accent={categoryColor(post.category)} />}
 
