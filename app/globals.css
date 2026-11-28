@@ -861,3 +861,17 @@ body {
   color: inherit;
   text-decoration: none;
 }
+
+/* Same guard for the WCC scoreboard: its cell links are boxes, not text
+   links — the global underline/tint would sit under the score glyph and
+   throw it off centre. Header numbers keep their dotted link underline. */
+.article-content .wcc-scoreboard td a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-content .wcc-scoreboard th a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { WCC, WCC_GAMES, formatScore, gameStartUtc, matchScore, titleOdds } from '@/lib/chess/wcc2026';
 
 // Two typefaces only: serif for names/headings, mono for all data.
@@ -26,7 +26,6 @@ function pointsLabel(p: number | null): string {
 export default function WccScoreboard() {
   const score = matchScore();
   const odds = titleOdds();
-  // Reader's time zone after hydration; '' on the server (Geneva label shown).
   const tz = useSyncExternalStore(
     () => () => {},
     () => Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -34,6 +33,29 @@ export default function WccScoreboard() {
   );
   const played = WCC_GAMES.filter((g) => g.result !== null);
   const next = WCC_GAMES.find((g) => g.result === null);
+  // Ticking clock for the next-game countdown (client-only; null on server).
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => {
+    if (!next) return;
+    const update = () => setNowMs(Date.now());
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [next]);
+  let countdownLabel: string | null = null;
+  if (next && nowMs !== null) {
+    const diffSec = Math.floor((gameStartUtc(next).getTime() - nowMs) / 1000);
+    if (diffSec <= 0) countdownLabel = 'Live now';
+    else {
+      const h = Math.floor(diffSec / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+      const pad = (n: number) => String(n).padStart(2, '0');
+      countdownLabel = h >= 1 ? `starts in ${h}h ${pad(m)}m` : `starts in ${m}m ${pad(s)}s`;
+    }
+  }
+
+  // Reader's time zone after hydration; '' on the server (Geneva label shown).
   const decisive = played.filter((g) => g.result !== '1/2-1/2').length;
   const totalPossible = 14;
 
@@ -43,7 +65,7 @@ export default function WccScoreboard() {
   ];
 
   return (
-    <div className="not-prose bg-[#1c1d20] border border-white/10 rounded-xl p-5 md:p-6 my-6 font-mono">
+    <div className="wcc-scoreboard not-prose bg-[#1c1d20] border border-white/10 rounded-xl p-5 md:p-6 my-6 font-mono">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <p className="text-xs uppercase tracking-wide text-white/60">Match scoreboard · after Game {played.length}</p>
         <p className="text-xs text-white/60">{WCC.venue} · first to 7½</p>
@@ -89,7 +111,7 @@ export default function WccScoreboard() {
 
       {/* Game-by-game grid — scrolls horizontally on narrow screens */}
       <div className="overflow-x-auto bg-black/30 border border-white/[0.06] rounded-lg px-1.5 pt-0.5 pb-1">
-        <table className="w-full text-center" style={{ tableLayout: 'fixed', minWidth: 620 }}>
+        <table className="w-full text-center" style={{ tableLayout: 'fixed', minWidth: 700 }}>
           <colgroup>
             <col style={{ width: 108 }} />
             {WCC_GAMES.map((g) => (
@@ -98,26 +120,36 @@ export default function WccScoreboard() {
             <col style={{ width: 52 }} />
           </colgroup>
           <thead>
-            <tr className="text-[10px] text-white/60">
+            <tr className="text-[13px] text-white/60">
               <th className="text-left font-normal pl-2 py-1">Player</th>
-              {WCC_GAMES.map((g) =>
-                g.result !== null ? (
+              {WCC_GAMES.map((g) => {
+                const dot = (
+                  <span
+                    aria-hidden
+                    className={`block w-2 h-2 rounded-full mt-1 ${g.white === 'Gukesh' ? 'bg-white' : 'bg-transparent border border-white/80'}`}
+                  />
+                );
+                return g.result !== null ? (
                   <th key={g.n} className="font-normal py-1 px-0">
                     <a
                       href={`#game-${g.n}`}
                       aria-label={`Game ${g.n}: ${g.result === '1/2-1/2' ? '½–½' : g.result}. Jump to game`}
                       title={`Game ${g.n} · ${g.date} · ${g.white} White`}
-                      className="text-inherit underline decoration-dotted underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:text-white"
+                      className="inline-flex flex-col items-center text-inherit underline decoration-dotted underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:text-white"
                     >
                       {g.n}
+                      {dot}
                     </a>
                   </th>
                 ) : (
-                  <th key={g.n} className="font-normal py-1 px-0" title={`Game ${g.n} · ${g.date} · ${g.white} White`}>
-                    {g.n}
+                  <th key={g.n} className="font-normal py-1 px-0 text-center align-middle" title={`Game ${g.n} · ${g.date} · ${g.white} White`}>
+                    <span className="inline-flex flex-col items-center">
+                      {g.n}
+                      {dot}
+                    </span>
                   </th>
-                ),
-              )}
+                );
+              })}
               <th className="font-normal py-1 text-white/75">Total</th>
             </tr>
           </thead>
@@ -127,28 +159,22 @@ export default function WccScoreboard() {
               return (
                 <tr key={pl.key} className="border-t border-white/[0.05]">
                   <td className="text-left pl-2 py-1 whitespace-nowrap overflow-hidden">
-                    <span className="text-[13px] text-white/90 font-serif font-medium">{pl.short}</span>
+                    <span className="text-base sm:text-lg text-white/90 font-serif font-semibold">{pl.short}</span>
                     <span className="block text-[10px] text-white/60">{pl.tag}</span>
                   </td>
                   {WCC_GAMES.map((g) => {
                     const p = pointsInGame(pl.key, g.result, g.white);
-                    const hadWhite = g.white === pl.key;
                     const isPlayed = g.result !== null;
                     const isNext = !isPlayed && next !== undefined && g.n === next.n;
-                    const chipContent = (
-                      <>
-                        {pointsLabel(p)}
-                        <span className={`w-1.5 h-1.5 rounded-full mt-px ${hadWhite ? 'bg-white border border-black/40' : 'bg-transparent border border-white/70'}`} />
-                      </>
-                    );
+                    const chipContent = <>{isPlayed ? pointsLabel(p) : ''}</>;
                     return (
-                      <td key={g.n} className="py-1 px-0">
+                      <td key={g.n} className="py-1.5 px-0 text-center align-middle">
                         {isPlayed ? (
                           <a
                             href={`#game-${g.n}`}
                             aria-label={`Game ${g.n}: ${g.result === '1/2-1/2' ? '½–½' : g.result}. Jump to game`}
                             title={`Game ${g.n}: ${g.white} White, ${g.result}`}
-                            className={`inline-flex flex-col items-center justify-center w-5 h-6 rounded text-[10px] border border-solid border-[#3a3d44] cursor-pointer hover:border-[#e2c27f] focus-visible:outline-none focus-visible:border-[#e2c27f] ${
+                            className={`inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-[10px] text-base leading-none border border-solid border-[#3a3d44] cursor-pointer hover:border-[#e2c27f] focus-visible:outline-none focus-visible:border-[#e2c27f] ${
                               p === 1 ? 'text-black font-bold' : 'bg-white/[0.07] text-white/90 hover:bg-white/[0.14] focus-visible:bg-white/[0.14]'
                             }`}
                             style={p === 1 ? { background: GOLD } : undefined}
@@ -158,7 +184,7 @@ export default function WccScoreboard() {
                         ) : (
                           <span
                             title={`Game ${g.n}: ${g.date}, ${g.white} White — not yet played`}
-                            className={`inline-flex flex-col items-center justify-center w-5 h-6 rounded text-[10px] text-white/70 bg-white/[0.02] ${
+                            className={`inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-[10px] text-base leading-none text-white/70 ${isNext ? '' : 'border border-solid border-white/[0.06] bg-white/[0.02]'} ${
                               isNext ? 'border border-dashed opacity-100' : 'opacity-40'
                             }`}
                             style={isNext ? { borderColor: '#e2c27f' } : undefined}
@@ -169,13 +195,13 @@ export default function WccScoreboard() {
                       </td>
                     );
                   })}
-                  <td className="py-1 text-sm font-bold text-white/95">{formatScore(total)}</td>
+                  <td className="py-1 text-base font-bold text-white/95">{formatScore(total)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="text-[10px] text-white/60 px-2 pt-0.5">filled dot = had White · ring = had Black · gold cell = a win.</p>
+        <p className="text-[10px] text-white/60 px-2 pt-0.5">Dot under game number: filled = Gukesh had White, ring = Sindarov had White · gold cell = a win · dashed = next game</p>
       </div>
 
       {/* Jump to: played games, newest first; next game right-aligned */}
@@ -209,11 +235,14 @@ export default function WccScoreboard() {
           );
         })}
         {next && (
-          <span className="ml-auto text-white/65">
+          <span className="ml-auto" style={{ color: 'var(--wp-gukesh)' }}>
             Next: Game {next.n} ·{' '}
             {tz
               ? `${gameStartUtc(next).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })}, ${gameStartUtc(next).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz })}`
               : `${next.date}, 15:00 Geneva`}
+            {' · '}
+            {next.white} White
+            {countdownLabel && <span className="tabular-nums"> · {countdownLabel}</span>}
           </span>
         )}
       </div>
