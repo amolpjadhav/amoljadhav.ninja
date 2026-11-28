@@ -43,35 +43,63 @@ export default function WccBanner() {
     return () => clearInterval(id);
   }, [next]);
 
-  let countdown: string | null = null;
-  if (next && nowMs !== null) {
-    const diffSec = Math.floor((gameStartUtc(next).getTime() - nowMs) / 1000);
-    if (diffSec <= 0) {
-      countdown = `Game ${next.n} is under way`;
-    } else {
-      const d = Math.floor(diffSec / 86400);
-      const h = Math.floor((diffSec % 86400) / 3600);
-      const m = Math.floor((diffSec % 3600) / 60);
-      const s = diffSec % 60;
-      const pad = (n: number) => String(n).padStart(2, '0');
-      countdown = d > 0 ? `starts in ${d}d ${h}h ${pad(m)}m` : `starts in ${h}h ${pad(m)}m ${pad(s)}s`;
-    }
+  // Live state, client-only (nowMs is null on the server and first paint):
+  // the pulsing dot shows from game start until +6h; the countdown block
+  // and live button take over as soon as the game has started.
+  const startMs = next ? gameStartUtc(next).getTime() : null;
+  const isLiveWindow = startMs !== null && nowMs !== null && nowMs >= startMs && nowMs < startMs + 6 * 3600_000;
+  const isStarted = startMs !== null && nowMs !== null && nowMs >= startMs;
+
+  // Live stat from /api/wcc/live, polled once a minute while a game is on.
+  const [liveStat, setLiveStat] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isStarted) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/wcc/live');
+        const json = (await res.json()) as { status?: string; moveNumber?: number; sideToMove?: string; lastMove?: string | null };
+        if (!cancelled && json.status === 'live') {
+          setLiveStat(`Move ${json.moveNumber} · ${json.sideToMove} to move${json.lastMove ? ` · last ${json.lastMove}` : ''}`);
+        }
+      } catch {
+        /* banner keeps the plain LIVE NOW state */
+      }
+    };
+    load();
+    const id = setInterval(load, 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [isStarted]);
+
+  let countdownTime: string | null = null;
+  if (next && startMs !== null && nowMs !== null && !isStarted) {
+    const diffSec = Math.floor((startMs - nowMs) / 1000);
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    countdownTime = h >= 1 ? `${h}h ${pad(m)}m` : `${m}m ${pad(s)}s`;
   }
 
   return (
     <section aria-label="World Chess Championship 2026" className="relative mt-8 animate-fadeIn">
       <Link
-        href="/blog/world-championship-2026"
+        href={isStarted ? '/blog/world-championship-2026#live' : '/blog/world-championship-2026'}
         className="group block rounded-2xl border border-[#e2c27f]/35 bg-[#141518] px-5 py-4 sm:px-6 hover:border-[#e2c27f]/70 transition-colors"
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#e2c27f]">
-              <span className="relative flex h-2 w-2" aria-hidden>
-                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c27f] opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e2c27f]" />
-              </span>
-              {next ? 'Live · World Chess Championship 2026 · Geneva' : 'World Chess Championship 2026 · Geneva'}
+              {isLiveWindow && (
+                <span className="relative flex h-2 w-2" aria-hidden>
+                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c27f] opacity-60" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e2c27f]" />
+                </span>
+              )}
+              {isLiveWindow ? 'Live · ' : ''}World Chess Championship 2026 · Geneva
             </p>
             <p className="mt-1.5 font-serif text-xl sm:text-2xl font-bold text-white/95 leading-tight">
               Gukesh <span style={{ color: 'var(--wp-gukesh)' }}>{formatScore(score.gukesh)}</span>
@@ -84,19 +112,35 @@ export default function WccBanner() {
             <p className="mt-1 font-mono text-xs sm:text-[13px] text-white/60">
               {next ? (
                 <>
-                  Model: {leader} to win the title · Next: Game {next.n} · {nextLabel} · {next.white} White
-                  {countdown && (
-                    <span className="text-[#e2c27f]"> · {countdown}</span>
-                  )}
+                  Model: {leader} to win the title · {nextLabel} · {next.white} White
                 </>
               ) : (
                 <>Every game of the match, replayed move by move.</>
               )}
             </p>
           </div>
-          <span className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-[#e2c27f] px-4 py-2.5 font-mono text-sm font-bold text-black group-hover:brightness-110 group-active:scale-[0.98] transition-all">
-            {next ? 'Follow every game' : 'Relive the match'} <span aria-hidden>→</span>
-          </span>
+          <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
+            {next && nowMs !== null && (
+              isStarted ? (
+                <div>
+                  <p className="font-mono text-[22px] leading-none font-bold uppercase" style={{ color: 'var(--wp-gukesh)' }}>
+                    Game {next.n} · Live now
+                  </p>
+                  {liveStat && <p className="font-mono text-[11px] text-white/60 mt-1.5 sm:text-right">{liveStat}</p>}
+                </div>
+              ) : (
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">Game {next.n} starts in</p>
+                  <p className="font-mono text-[22px] leading-tight font-bold tabular-nums" style={{ color: 'var(--wp-gukesh)' }}>
+                    {countdownTime}
+                  </p>
+                </div>
+              )
+            )}
+            <span className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-[#e2c27f] px-4 py-2.5 font-mono text-sm font-bold text-black group-hover:brightness-110 group-active:scale-[0.98] transition-all">
+              {next ? (isStarted ? `Watch Game ${next.n}` : 'Follow every game') : 'Relive the match'} <span aria-hidden>→</span>
+            </span>
+          </div>
         </div>
       </Link>
     </section>
