@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
 import { WCC, WCC_GAMES, formatScore, gamePgn, matchScore, pairMoves, resultLabel, type WccGame } from '@/lib/chess/wcc2026';
+import { appendShareToken, mintShareToken } from '@/lib/share';
 
 const LAST_MOVE_BG = 'rgba(205, 180, 60, 0.45)';
 
@@ -182,12 +183,24 @@ export default function WccGameViewer({ game: gameProp, collapsed, showEval }: {
     } catch { /* clipboard unavailable — download still works */ }
   };
 
-  const shareUrl = `https://www.amoljadhav.ai/blog/world-championship-2026?game=${game.n}#game-${game.n}`;
   const shareText =
     game.result !== null
       ? `Game ${game.n} - World Chess Championship 2026: ${game.white} vs ${game.black}, ${resultLabel(game).toLowerCase()} in ${Math.ceil(game.moves.length / 2)} moves (${game.opening}). Replay every move:`
       : `Game ${game.n} - World Chess Championship 2026: ${game.white} vs ${game.black}, ${game.date}. Follow every move:`;
-  const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${shareText} #Chess #WorldChessChampionship2026`)}&url=${encodeURIComponent(shareUrl)}`;
+  // Fresh token minted at click time: re-sharing the same game must not
+  // reuse the card X cached on its first fetch.
+  const xIntent = (url: string) =>
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${shareText} #Chess #WorldChessChampionship2026`)}&url=${encodeURIComponent(url)}`;
+  const freshXShareHref = () =>
+    xIntent(
+      appendShareToken(
+        `https://www.amoljadhav.ai/blog/world-championship-2026?game=${game.n}#game-${game.n}`,
+        mintShareToken()
+      )
+    );
+  const xShareHref = xIntent(
+    `https://www.amoljadhav.ai/blog/world-championship-2026?game=${game.n}#game-${game.n}`
+  );
 
   const downloadPgn = () => {
     const blob = new Blob([gamePgn(game)], { type: 'application/x-chess-pgn' });
@@ -327,6 +340,10 @@ export default function WccGameViewer({ game: gameProp, collapsed, showEval }: {
             </div>
             <a
               href={xShareHref}
+              onClick={(e) => {
+                e.preventDefault();
+                window.open(freshXShareHref(), '_blank', 'noopener,noreferrer');
+              }}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 mt-1.5 w-full text-xs font-semibold py-2 rounded-md bg-white text-black hover:bg-[#e5c07b] active:scale-[0.98] transition-all"

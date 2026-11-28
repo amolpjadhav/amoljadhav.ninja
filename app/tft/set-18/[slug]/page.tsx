@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header';
 import { categoryColor } from '@/lib/categoryColors';
 import { CHAMPIONS, type Champion } from '../champions';
 import ChampionShare from '../ChampionShare';
+import { parseShareToken } from '@/lib/share';
 
 // TFT Set 18 champion detail page.
 
@@ -16,8 +17,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ v?: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const champion = CHAMPIONS.find((c) => c.slug === slug);
@@ -26,6 +29,12 @@ export async function generateMetadata({
   const description =
     champion.summary ||
     `${champion.name}: ${champion.cost}-cost ${champion.role} (${champion.traits.join(', ')}). ${champion.ability}.`;
+  // Per-share token (?v=..., minted by ChampionShare) passes through to
+  // the og:image URL so X fetches a fresh card per share.
+  const shareV = parseShareToken((await searchParams)?.v);
+  const images = shareV
+    ? [{ url: `https://amoljadhav.ai/tft/set-18/${slug}/opengraph-image?v=${shareV}`, width: 1200, height: 630, alt: title }]
+    : undefined;
   return {
     title,
     description,
@@ -33,11 +42,13 @@ export async function generateMetadata({
       title,
       description,
       type: 'article',
+      ...(images ? { images } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      ...(images ? { images: images.map((i) => i.url) } : {}),
     },
   };
 }

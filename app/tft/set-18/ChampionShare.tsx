@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Link as LinkIcon, Check } from 'lucide-react';
+import { appendShareToken, mintShareToken } from '@/lib/share';
 
 // Share buttons for champion pages (mirrors components/blog/ShareButtons).
 
@@ -24,20 +25,29 @@ function LinkedInIcon() {
 export default function ChampionShare({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
 
+  // Fresh token minted at click time (see ShareButtons): X must fetch
+  // a new card instead of serving its first cached champion image.
+  const pageUrl =
+    typeof window !== 'undefined' ? window.location.href : '';
+  const freshPageUrl = () =>
+    appendShareToken(window.location.href, mintShareToken());
+  const xIntent = (url: string) =>
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+  const linkedInIntent = (url: string) =>
+    `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+
   async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(freshPageUrl());
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const pageUrl =
-    typeof window !== 'undefined' ? window.location.href : '';
-  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    text
-  )}&url=${encodeURIComponent(pageUrl)}`;
-  const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-    pageUrl
-  )}`;
+  function openShare(intent: (url: string) => string) {
+    return (e: React.MouseEvent) => {
+      e.preventDefault();
+      window.open(intent(freshPageUrl()), '_blank', 'noopener,noreferrer');
+    };
+  }
 
   const buttonClass =
     'flex items-center justify-center w-8 h-8 rounded-full border border-white/15 text-white/60 hover:border-white/30 hover:text-white transition-colors';
@@ -45,7 +55,8 @@ export default function ChampionShare({ text }: { text: string }) {
   return (
     <div className="flex items-center gap-2">
       <a
-        href={xHref}
+        href={xIntent(pageUrl)}
+        onClick={openShare(xIntent)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on X"
@@ -54,7 +65,8 @@ export default function ChampionShare({ text }: { text: string }) {
         <XIcon />
       </a>
       <a
-        href={linkedInHref}
+        href={linkedInIntent(pageUrl)}
+        onClick={openShare(linkedInIntent)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on LinkedIn"

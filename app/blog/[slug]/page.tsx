@@ -36,6 +36,7 @@ import QuizModal from '@/components/blog/QuizModal';
 import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
 import SubscribeForm from '@/components/blog/SubscribeForm';
+import { parseShareToken } from '@/lib/share';
 
 export const revalidate = 60;
 
@@ -75,6 +76,15 @@ export async function generateMetadata({
     return {};
   }
 
+  // Per-share token (?v=..., minted by ShareButtons): X caches the card
+  // per page URL, so it passes through to the og:image URL below and
+  // every share fetches a fresh image. Canonical stays clean; without a
+  // token the file-convention image URL is used unchanged.
+  const shareV = parseShareToken((await searchParams)?.v);
+  const fallbackImages = shareV
+    ? [{ url: `${SITE_URL}/blog/${slug}/opengraph-image?v=${shareV}`, width: 1200, height: 630, alt: post.title }]
+    : undefined;
+
   const fallback: Metadata = {
     title: `${post.title} | Amol Jadhav`,
     description: post.excerpt,
@@ -83,11 +93,13 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: 'article',
+      ...(fallbackImages ? { images: fallbackImages } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.excerpt,
+      ...(fallbackImages ? { images: fallbackImages.map((i) => i.url) } : {}),
     },
   };
 
@@ -107,7 +119,7 @@ export async function generateMetadata({
       const blackFull = sharedGame.black === 'Gukesh' ? 'Gukesh Dommaraju' : 'Javokhir Sindarov';
       const gameTitle = `Game ${sharedGame.n}: ${whiteFull} vs ${blackFull} (${sharedGame.result}) | World Chess Championship 2026`;
       const gameDescription = `${sharedGame.opening} - ${Math.ceil(sharedGame.moves.length / 2)} moves, ${sharedGame.date} in Geneva. Replay every move on the interactive board.`;
-      const gameImages = [{ url: `${SITE_URL}/api/og/wcc?game=${sharedGame.n}`, width: 1200, height: 630, alt: gameTitle }];
+      const gameImages = [{ url: `${SITE_URL}/api/og/wcc?game=${sharedGame.n}${shareV ? `&v=${shareV}` : ''}`, width: 1200, height: 630, alt: gameTitle }];
       return {
         ...fallback,
         title: `${gameTitle} | Amol Jadhav`,
@@ -116,7 +128,7 @@ export async function generateMetadata({
         twitter: { card: 'summary_large_image', title: gameTitle, description: gameDescription, images: gameImages.map((i) => i.url) },
       };
     }
-    const wccImages = [{ url: `${SITE_URL}/blog/${slug}/opengraph-image?after=${playedCount}`, width: 1200, height: 630, alt: post.title }];
+    const wccImages = [{ url: `${SITE_URL}/blog/${slug}/opengraph-image?after=${playedCount}${shareV ? `&v=${shareV}` : ''}`, width: 1200, height: 630, alt: post.title }];
     return {
       ...fallback,
       openGraph: { title: post.title, description: post.excerpt, type: 'article', images: wccImages },
