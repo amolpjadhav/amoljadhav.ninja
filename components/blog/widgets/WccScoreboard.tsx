@@ -50,17 +50,17 @@ export default function WccScoreboard() {
       </div>
 
       {/* Big score */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6 bg-black/30 border border-white/[0.06] rounded-lg px-4 py-4 mb-4">
-        <div className="text-right">
-          <p className="text-white/95 font-serif font-semibold text-base md:text-xl leading-tight">{WCC.champion.name}</p>
-          <p className="text-white/65 text-xs mt-0.5">Champion · {WCC.champion.country} · {WCC.champion.elo}</p>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 md:gap-6 bg-black/30 border border-white/[0.06] rounded-lg px-3 py-3 sm:px-4 sm:py-4 mb-4">
+        <div className="text-right min-w-0">
+          <p className="text-white/95 font-serif font-semibold text-[13px] sm:text-base md:text-xl leading-snug">{WCC.champion.name}</p>
+          <p className="text-white/65 text-[10px] sm:text-xs mt-0.5">Champion · {WCC.champion.country} · {WCC.champion.elo}</p>
         </div>
-        <p className="font-bold text-3xl md:text-4xl whitespace-nowrap" style={{ color: GOLD }}>
-          {formatScore(score.gukesh)} <span className="text-white/40 text-2xl md:text-4xl">–</span> {formatScore(score.sindarov)}
+        <p className="font-bold text-2xl sm:text-3xl md:text-4xl whitespace-nowrap" style={{ color: GOLD }}>
+          {formatScore(score.gukesh)} <span className="text-white/40 text-xl sm:text-2xl md:text-4xl">–</span> {formatScore(score.sindarov)}
         </p>
-        <div>
-          <p className="text-white/95 font-serif font-semibold text-base md:text-xl leading-tight">{WCC.challenger.name}</p>
-          <p className="text-white/65 text-xs mt-0.5">Challenger · {WCC.challenger.country} · {WCC.challenger.elo}</p>
+        <div className="min-w-0">
+          <p className="text-white/95 font-serif font-semibold text-[13px] sm:text-base md:text-xl leading-snug">{WCC.challenger.name}</p>
+          <p className="text-white/65 text-[10px] sm:text-xs mt-0.5">Challenger · {WCC.challenger.country} · {WCC.challenger.elo}</p>
         </div>
       </div>
 
@@ -175,7 +175,47 @@ export default function WccScoreboard() {
             })}
           </tbody>
         </table>
-        <p className="text-[10px] text-white/60 px-2 pt-0.5">Click a game to jump to it · filled dot = had White · ring = had Black · gold cell = a win.</p>
+        <p className="text-[10px] text-white/60 px-2 pt-0.5">filled dot = had White · ring = had Black · gold cell = a win.</p>
+      </div>
+
+      {/* Jump to: played games, newest first; next game right-aligned */}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3 text-sm">
+        <span className="text-white/60">Jump to:</span>
+        {[...played].reverse().slice(0, 5).map((g, i, arr) => {
+          const winner = g.result === '1-0' ? g.white : g.result === '0-1' ? g.black : null;
+          const label = g.result === '1/2-1/2' ? `Game ${g.n} ½–½` : `Game ${g.n} ${(g.result ?? '').replace('-', '–')} ${winner ?? ''}`.trim();
+          return (
+            <span key={g.n} className="inline-flex items-baseline gap-2">
+              {i > 0 && <span className="text-white/35" aria-hidden>·</span>}
+              <a
+                href={`#game-${g.n}`}
+                aria-label={`Game ${g.n}: ${g.result === '1/2-1/2' ? '½–½' : g.result}. Jump to game`}
+                className="text-[#9ec49a] underline underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#e2c27f] focus-visible:text-white rounded-sm"
+              >
+                {label}
+              </a>
+              {played.length > 5 && i === arr.length - 1 && (
+                <>
+                  <span className="text-white/35" aria-hidden>·</span>
+                  <a
+                    href="#schedule"
+                    className="text-[#9ec49a] underline underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#e2c27f] focus-visible:text-white rounded-sm"
+                  >
+                    All games ↓
+                  </a>
+                </>
+              )}
+            </span>
+          );
+        })}
+        {next && (
+          <span className="ml-auto text-white/65">
+            Next: Game {next.n} ·{' '}
+            {tz
+              ? `${gameStartUtc(next).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })}, ${gameStartUtc(next).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz })}`
+              : `${next.date}, 15:00 Geneva`}
+          </span>
+        )}
       </div>
 
       <div className="hidden sm:flex flex-wrap items-center gap-1.5 mt-3">
@@ -198,17 +238,9 @@ export default function WccScoreboard() {
         <span>{WCC_GAMES.length - played.length} to play</span>
         {!next && <span className="text-white/90 font-semibold">Classical match complete</span>}
       </div>
-      {next && (
-        <p className="text-xs text-white/75 mt-3">
-          Model: {odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%}`}
-          {' · '}Next: Game {next.n} ·{' '}
-          {tz
-            ? `${gameStartUtc(next).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })}, ${gameStartUtc(next).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz })} your time`
-            : `${next.date}, 15:00 Geneva`}
-          {' · '}
-          {next.white} White
-        </p>
-      )}
+      <p className="text-xs text-white/75 mt-3">
+        Model: {odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%}`} to win the title
+      </p>
 
       <p className="text-sm text-white/70 font-serif leading-relaxed mt-2">
         {played.length === 3 && decisive === 0
