@@ -77,6 +77,7 @@ const QUIZ: QuizQuestion[] = [
 
 const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ wins.</p>
 <div data-widget="wcc-scoreboard" id="scoreboard"></div>
+<div data-widget="wcc-live" id="live" style="scroll-margin-top:128px"></div>
 <h3>Who’s winning?</h3>
 <div data-widget="wcc-trend" id="trend"></div>
 

@@ -198,7 +198,7 @@ async function main() {
     console.error('Refusing to publish: the HTML contains entities that will not survive serialisation.');
     process.exit(1);
   }
-  const expected = ['wcc-2026', 'wcc-scoreboard', 'wcc-trend', 'wcc-schedule', 'wcc-stats'];
+  const expected = ['wcc-2026', 'wcc-scoreboard', 'wcc-trend', 'wcc-schedule', 'wcc-stats', 'wcc-live'];
   const missing = expected.filter((w) => !widgets.includes(w));
   if (missing.length > 0) {
     console.error(`Refusing to publish: missing widgets: ${missing.join(', ')}`);

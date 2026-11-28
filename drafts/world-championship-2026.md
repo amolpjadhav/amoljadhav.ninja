@@ -8,6 +8,8 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 <div data-widget="wcc-scoreboard" id="scoreboard"></div>
 
+<div data-widget="wcc-live" id="live" style="scroll-margin-top:128px"></div>
+
 ---
 
 ### Who’s winning?
