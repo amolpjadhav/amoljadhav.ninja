@@ -190,137 +190,124 @@ export function gamePgn(g: WccGame): string {
 }
 
 // ---------------------------------------------------------------------------
-// Title-odds model (model estimate, not a prediction).
+// Title-odds model (model estimate, not a prediction) — exact, not Monte
+// Carlo: walks every possible outcome of the remaining games (a tiny state
+// space), so results are deterministic and identical on server and client.
 //
-// - Ratings: FIDE November 2026 (Gukesh 2710, Sindarov 2782), shrunk halfway
-//   toward their mean. Match chess compresses rating gaps (short match,
-//   heavy preparation, champion's match experience), and an unshrunk 72-point
-//   gap produces implausibly extreme odds (~90%+). Effective gap: 36 points.
-// - Draw rate: 75% of classical games, in line with recent title matches.
-// - 10,000 seeded Monte Carlo simulations of the remaining games from the
-//   actual score and colour schedule; 7-7 goes to a simulated rapid
-//   tiebreak (4 games, 60% draws), then one deciding game if still level.
-// ---------------------------------------------------------------------------
+// Per-game model (Elo):
+//   diff = (whiteElo - blackElo) * gapShrink + whiteAdvantage
+//   E    = 1 / (1 + 10^(-diff/400))            // White's expected score
+//   pWin = E - drawRate/2, pDraw = drawRate, pLoss = rest
+// Ratings are the November 2026 list (2710 vs 2782); gapShrink 0.5 trusts
+// half the gap (match chess compresses gaps), draw rate 70%, +35 Elo for
+// White. Tiebreak at 7-7: winner by Elo expected score on the shrunk gap.
+// The uncertainty band re-runs the model trusting 25% and 100% of the gap.
 
-const MEAN_ELO = (WCC.champion.elo + WCC.challenger.elo) / 2;
-export const EFFECTIVE_ELO = {
-  Gukesh: Math.round((WCC.champion.elo + MEAN_ELO) / 2),
-  Sindarov: Math.round((WCC.challenger.elo + MEAN_ELO) / 2),
+export const ODDS_CONFIG = {
+  ratings: { Gukesh: 2710, Sindarov: 2782 },
+  gapShrink: 0.5,
+  whiteAdvantage: 35,
+  drawRate: 0.7,
+  games: 14,
 } as const;
 
-export const DRAW_RATE = 0.75;
-export const TIEBREAK_DRAW_RATE = 0.6;
-export const SIMULATIONS = 10_000;
-const SEED = 20261124;
+export const ODDS_BAND = { low: 0.25, high: 1.0 } as const;
 
-/** Deterministic PRNG so every render and test run sees identical odds. */
-export function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+type OddsPlayer = 'Gukesh' | 'Sindarov';
+const otherPlayer = (pl: OddsPlayer): OddsPlayer => (pl === 'Gukesh' ? 'Sindarov' : 'Gukesh');
+const eloExpected = (diff: number) => 1 / (1 + Math.pow(10, -diff / 400));
 
-export function expectedScore(elo: number, opponentElo: number): number {
-  return 1 / (1 + Math.pow(10, -(elo - opponentElo) / 400));
-}
-
-/** Split one game into White win / draw / Black win probabilities. */
-export function gameProbabilities(
-  white: 'Gukesh' | 'Sindarov',
-  drawRate: number = DRAW_RATE,
-): { whiteWin: number; draw: number; blackWin: number } {
-  const whiteElo = EFFECTIVE_ELO[white];
-  const blackElo = EFFECTIVE_ELO[white === 'Gukesh' ? 'Sindarov' : 'Gukesh'];
-  const e = expectedScore(whiteElo, blackElo);
-  const whiteWin = Math.max(0.01, e - drawRate / 2);
-  const blackWin = Math.max(0.01, 1 - e - drawRate / 2);
-  const draw = Math.max(0, 1 - whiteWin - blackWin);
-  return { whiteWin, draw, blackWin };
-}
-
-function playGame(rand: () => number, white: 'Gukesh' | 'Sindarov', drawRate: number = DRAW_RATE): 'white' | 'draw' | 'black' {
-  const p = gameProbabilities(white, drawRate);
-  const r = rand();
-  if (r < p.whiteWin) return 'white';
-  if (r < p.whiteWin + p.draw) return 'draw';
-  return 'black';
-}
-
-/** Simulate the tiebreak and return the champion. */
-function simulateTiebreak(rand: () => number): 'Gukesh' | 'Sindarov' {
-  let g = 0;
-  let s = 0;
-  // Four rapid games, Sindarov White in the first (he had White in Game 1).
-  for (let i = 0; i < 4; i++) {
-    const white = i % 2 === 0 ? 'Sindarov' : 'Gukesh';
-    const r = playGame(rand, white as 'Gukesh' | 'Sindarov', TIEBREAK_DRAW_RATE);
-    if (r === 'draw') {
-      g += 0.5;
-      s += 0.5;
-    } else if ((r === 'white') === (white === 'Gukesh')) g += 1;
-    else s += 1;
-  }
-  if (g !== s) return g > s ? 'Gukesh' : 'Sindarov';
-  // Still level: one deciding game, higher-rated player favoured by Elo.
-  return rand() < expectedScore(EFFECTIVE_ELO.Sindarov, EFFECTIVE_ELO.Gukesh) ? 'Sindarov' : 'Gukesh';
+function gameProbsExact(white: OddsPlayer, gapShrink: number): { whiteWin: number; draw: number; blackWin: number } {
+  const black = otherPlayer(white);
+  const diff = (ODDS_CONFIG.ratings[white] - ODDS_CONFIG.ratings[black]) * gapShrink + ODDS_CONFIG.whiteAdvantage;
+  const e = eloExpected(diff);
+  const d = ODDS_CONFIG.drawRate;
+  const w = Math.min(Math.max(e - d / 2, 0.005), 1 - d - 0.005);
+  return { whiteWin: w, draw: d, blackWin: 1 - d - w };
 }
 
 export interface TitleOdds {
   gukesh: number; // 0..1
   sindarov: number; // 0..1
+  tiebreak: number; // chance the match reaches tiebreaks
 }
 
-/**
- * Probability each player wins the title, given the games already played
- * (scores and colours are read from the results themselves).
- */
-export function titleOdds(games: WccGame[] = WCC_GAMES, simulations: number = SIMULATIONS, seed: number = SEED): TitleOdds {
-  const current = matchScore(games);
-  if (current.gukesh >= 7.5) return { gukesh: 1, sindarov: 0 };
-  if (current.sindarov >= 7.5) return { gukesh: 0, sindarov: 1 };
+/** Exact win probability given the games so far; unplayed games are modelled. */
+export function matchOddsExact(games: WccGame[] = WCC_GAMES, gapShrink: number = ODDS_CONFIG.gapShrink): TitleOdds {
+  // State key = Gukesh half-points; Sindarov half-points follow from games done.
+  let dist = new Map<number, number>([[0, 1]]);
+  const ordered = [...games].sort((a, b) => a.n - b.n);
 
-  const remaining = games.filter((g) => g.result === null);
-  const rand = mulberry32(seed);
-  let gukeshTitles = 0;
-
-  for (let sim = 0; sim < simulations; sim++) {
-    let g = current.gukesh;
-    let s = current.sindarov;
-    for (const game of remaining) {
-      if (g >= 7.5 || s >= 7.5) break;
-      const r = playGame(rand, game.white);
-      if (r === 'draw') {
-        g += 0.5;
-        s += 0.5;
-      } else if ((r === 'white') === (game.white === 'Gukesh')) g += 1;
-      else s += 1;
+  for (const game of ordered) {
+    const next = new Map<number, number>();
+    const add = (k: number, prob: number) => {
+      if (prob > 0) next.set(k, (next.get(k) ?? 0) + prob);
+    };
+    const gWhite = game.white === 'Gukesh';
+    let outcomes: [number, number][]; // [Gukesh half-points gained, probability]
+    if (game.result) {
+      const whiteHalf = game.result === '1-0' ? 2 : game.result === '0-1' ? 0 : 1;
+      outcomes = [[gWhite ? whiteHalf : 2 - whiteHalf, 1]];
+    } else {
+      const probs = gameProbsExact(game.white, gapShrink);
+      outcomes = gWhite
+        ? [[2, probs.whiteWin], [1, probs.draw], [0, probs.blackWin]]
+        : [[0, probs.whiteWin], [1, probs.draw], [2, probs.blackWin]];
     }
-    const champion = g >= 7.5 ? 'Gukesh' : s >= 7.5 ? 'Sindarov' : simulateTiebreak(rand);
-    if (champion === 'Gukesh') gukeshTitles++;
+    for (const [g, prob] of dist) for (const [gain, pr] of outcomes) add(g + gain, prob * pr);
+    dist = next;
   }
 
-  const gukesh = gukeshTitles / simulations;
-  return { gukesh, sindarov: 1 - gukesh };
-}
-
-/** Title odds after each played game (index 0 = before Game 1). */
-export function titleOddsByGame(games: WccGame[] = WCC_GAMES): { afterGame: number; gukesh: number; sindarov: number }[] {
-  const playedCount = games.filter((g) => g.result !== null).length;
-  const out: { afterGame: number; gukesh: number; sindarov: number }[] = [];
-  for (let n = 0; n <= playedCount; n++) {
-    // Recreate the state after game n: only results up to n count.
-    const state = games.map((g) => (g.n <= n ? g : { ...g, result: null, moves: [] }));
-    const odds = titleOdds(state, SIMULATIONS, SEED + n);
-    out.push({ afterGame: n, gukesh: odds.gukesh, sindarov: odds.sindarov });
+  const total = ODDS_CONFIG.games * 2;
+  const tbGukesh = eloExpected((ODDS_CONFIG.ratings.Gukesh - ODDS_CONFIG.ratings.Sindarov) * gapShrink);
+  let gukesh = 0;
+  let sindarov = 0;
+  let tiebreak = 0;
+  for (const [g, prob] of dist) {
+    const s = total - g;
+    if (g > s) gukesh += prob;
+    else if (s > g) sindarov += prob;
+    else {
+      tiebreak += prob;
+      gukesh += prob * tbGukesh;
+      sindarov += prob * (1 - tbGukesh);
+    }
   }
-  return out;
+  return { gukesh, sindarov, tiebreak };
 }
 
-/** Cumulative match points after each game, for the score-trend tab. */
+/** Backwards-compatible name: current title odds (exact model). */
+export function titleOdds(games: WccGame[] = WCC_GAMES): TitleOdds {
+  return matchOddsExact(games);
+}
+
+export interface OddsHistoryPoint {
+  label: string; // 'Start', 'G1', ...
+  after: number; // games completed
+  odds: TitleOdds;
+  low: TitleOdds; // band edge: trust the rating gap less
+  high: TitleOdds; // band edge: trust the rating gap fully
+}
+
+/** Odds before the match and after each completed game — the trend line. */
+export function oddsHistory(games: WccGame[] = WCC_GAMES): OddsHistoryPoint[] {
+  const ordered = [...games].sort((a, b) => a.n - b.n);
+  const played = ordered.filter((g) => g.result !== null).length;
+  const points: OddsHistoryPoint[] = [];
+  for (let k = 0; k <= played; k++) {
+    const snapshot = ordered.map((g) => (g.n <= k ? g : { ...g, result: null }));
+    points.push({
+      label: k === 0 ? 'Start' : `G${k}`,
+      after: k,
+      odds: matchOddsExact(snapshot),
+      low: matchOddsExact(snapshot, ODDS_BAND.low),
+      high: matchOddsExact(snapshot, ODDS_BAND.high),
+    });
+  }
+  return points;
+}
+
+
 export function cumulativeScore(games: WccGame[] = WCC_GAMES): { afterGame: number; gukesh: number; sindarov: number }[] {
   const out = [{ afterGame: 0, gukesh: 0, sindarov: 0 }];
   let g = 0;

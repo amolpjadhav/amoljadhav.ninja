@@ -1,166 +1,121 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { WCC_GAMES, cumulativeScore, titleOdds, titleOddsByGame } from '@/lib/chess/wcc2026';
+import { useMemo } from 'react';
+import { ODDS_CONFIG, WCC_GAMES, oddsHistory } from '@/lib/chess/wcc2026';
 
-// Serif headings, mono data. Gold stays on the scoreboard; the trend uses
-// board green for Sindarov and warm white for Gukesh so the two lines never
-// read as leader/trailer by colour alone — the legend names them.
+// Win-probability bar + trend, after the supplied reference design.
+// Exact Elo model (see lib): gold = Gukesh, warm white = Sindarov — the
+// trend line plots Sindarov's title chance with the 25–100% trust band.
 
-const GUKESH_COLOR = '#e8e6df';
-const SINDAROV_COLOR = '#9ec49a';
-const W = 640;
-const H = 230;
-const PAD = { left: 38, right: 58, top: 14, bottom: 28 };
+const GOLD = '#e2c27f';
+const OFFWHITE = '#e8e6df';
+const MUTED = '#9a9ca3';
+const FAINT = '#6d7078';
 
-interface Pt {
-  x: number;
-  gukesh: number;
-  sindarov: number;
-}
-
-function Chart({ points, yMax, yTicks, targetLine }: { points: Pt[]; yMax: number; yTicks: number[]; targetLine?: number }) {
-  const innerW = W - PAD.left - PAD.right;
-  const innerH = H - PAD.top - PAD.bottom;
-  const maxX = Math.max(1, points.length - 1);
-  const sx = (i: number) => PAD.left + (i / maxX) * innerW;
-  const sy = (v: number) => PAD.top + innerH - (v / yMax) * innerH;
-  const path = (key: 'gukesh' | 'sindarov') => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(p[key]).toFixed(1)}`).join(' ');
-
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Trend chart">
-      {yTicks.map((t) => (
-        <g key={t}>
-          <line x1={PAD.left} x2={W - PAD.right} y1={sy(t)} y2={sy(t)} stroke="rgba(255,255,255,0.08)" strokeWidth={1} />
-          <text x={PAD.left - 6} y={sy(t) + 4} textAnchor="end" fontSize={10} fill="rgba(255,255,255,0.55)" fontFamily="monospace">
-            {t}
-          </text>
-        </g>
-      ))}
-      {targetLine !== undefined && (
-        <g>
-          <line x1={PAD.left} x2={W - PAD.right} y1={sy(targetLine)} y2={sy(targetLine)} stroke="rgba(255,255,255,0.45)" strokeWidth={1} strokeDasharray="5 4" />
-          <text x={W - PAD.right + 4} y={sy(targetLine) + 4} fontSize={10} fill="rgba(255,255,255,0.6)" fontFamily="monospace">
-            7½ wins
-          </text>
-        </g>
-      )}
-      {points.map((p, i) => (
-        <text key={p.x} x={sx(i)} y={H - 8} textAnchor="middle" fontSize={10} fill="rgba(255,255,255,0.55)" fontFamily="monospace">
-          {p.x === 0 ? 'Start' : `G${p.x}`}
-        </text>
-      ))}
-      <path d={path('gukesh')} fill="none" stroke={GUKESH_COLOR} strokeWidth={2.5} strokeLinejoin="round" />
-      <path d={path('sindarov')} fill="none" stroke={SINDAROV_COLOR} strokeWidth={2.5} strokeLinejoin="round" />
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={sx(i)} cy={sy(p.gukesh)} r={3.5} fill={GUKESH_COLOR} />
-          <circle cx={sx(i)} cy={sy(p.sindarov)} r={3.5} fill={SINDAROV_COLOR} />
-        </g>
-      ))}
-      <text x={W - PAD.right + 6} y={sy(points[points.length - 1].gukesh) + 4} fontSize={11} fill={GUKESH_COLOR} fontFamily="monospace">
-        G {points[points.length - 1].gukesh}
-      </text>
-      <text
-        x={W - PAD.right + 6}
-        y={sy(points[points.length - 1].sindarov) + (points[points.length - 1].sindarov === points[points.length - 1].gukesh ? 16 : 4)}
-        fontSize={11}
-        fill={SINDAROV_COLOR}
-        fontFamily="monospace"
-      >
-        S {points[points.length - 1].sindarov}
-      </text>
-    </svg>
-  );
-}
+const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export default function WccTrend() {
-  const [tab, setTab] = useState<'odds' | 'score'>('odds');
-  const odds = useMemo(() => titleOdds(), []);
-  const oddsSeries = useMemo(() => titleOddsByGame(), []);
-  const scoreSeries = useMemo(() => cumulativeScore(), []);
-  const playedCount = WCC_GAMES.filter((g) => g.result !== null).length;
+  const history = useMemo(() => oddsHistory(), []);
+  const now = history[history.length - 1];
+  const g = now.odds.gukesh;
+  const s = now.odds.sindarov;
+  const sLow = Math.min(now.low.sindarov, now.high.sindarov);
+  const sHigh = Math.max(now.low.sindarov, now.high.sindarov);
+  const playedCount = WCC_GAMES.filter((x) => x.result !== null).length;
 
-  const oddsPoints: Pt[] = oddsSeries.map((p) => ({
-    x: p.afterGame,
-    gukesh: Math.round(p.gukesh * 100),
-    sindarov: Math.round(p.sindarov * 100),
-  }));
-  const scorePoints: Pt[] = scoreSeries.map((p) => ({ x: p.afterGame, gukesh: p.gukesh, sindarov: p.sindarov }));
-
-  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  // Chart geometry: Start + G1..G14 columns; only played points have data.
+  const W = 640;
+  const H = 220;
+  const padL = 44;
+  const padR = 16;
+  const padT = 16;
+  const padB = 30;
+  const cols = ODDS_CONFIG.games + 1;
+  const x = (i: number) => padL + (i * (W - padL - padR)) / (cols - 1);
+  const y = (p: number) => padT + (1 - p) * (H - padT - padB);
+  const line = history.map((h, i) => `${i ? 'L' : 'M'}${x(i)},${y(h.odds.sindarov)}`).join(' ');
+  const bandTop = history.map((h, i) => `${x(i)},${y(Math.max(h.low.sindarov, h.high.sindarov))}`);
+  const bandBot = history.map((h, i) => `${x(i)},${y(Math.min(h.low.sindarov, h.high.sindarov))}`).reverse();
+  const band = `M${[...bandTop, ...bandBot].join(' L')} Z`;
+  const summary = `Model estimate after ${now.after} games: Sindarov ${pct(s)}, Gukesh ${pct(g)}.`;
 
   return (
-    <div className="not-prose bg-[#1c1d20] border border-white/10 rounded-xl p-5 md:p-6 my-6 font-mono">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-        <p className="text-xs uppercase tracking-wide text-white/60">Who is winning? · model estimate</p>
-        <p className="text-xs text-white/60">Updated after Game {playedCount}</p>
-      </div>
-      <p className="font-serif text-white/85 text-base leading-snug mb-4">
-        Title odds from here — what the model makes of the remaining {14 - playedCount} games.
-      </p>
-
-      {/* Win-probability bar */}
-      <div>
-        <div className="flex h-9 rounded-lg overflow-hidden border border-white/10 text-xs font-bold">
-          <div className="flex items-center justify-start pl-3 h-full" style={{ width: `${odds.gukesh * 100}%`, background: GUKESH_COLOR, color: '#17181a' }}>
-            {odds.gukesh >= 0.12 ? `Gukesh ${pct(odds.gukesh)}` : ''}
-          </div>
-          <div className="flex items-center justify-end pr-3 h-full flex-1" style={{ background: SINDAROV_COLOR, color: '#17181a' }}>
-            {odds.sindarov >= 0.12 ? `Sindarov ${pct(odds.sindarov)}` : ''}
-          </div>
-        </div>
-        <div className="flex justify-between text-[11px] text-white/65 mt-1.5">
-          <span>Gukesh {pct(odds.gukesh)}</span>
-          <span>Sindarov {pct(odds.sindarov)}</span>
-        </div>
-        <p className="text-[11px] text-white/60 leading-relaxed mt-2">
-          Model: Elo-based with the 72-point rating gap shrunk halfway (match chess compresses gaps), 75% draw rate, 10,000 simulations of the
-          remaining games and tiebreaks. A model estimate, not a prediction — and no betting odds.
+    <div className="not-prose bg-[#1b1c1f] border border-[#2e3036] rounded-2xl px-5 py-5 md:px-7 md:py-6 my-6 font-mono text-[#ecebe6]">
+      <div className="flex justify-between gap-3 mb-4">
+        <p className="text-xs uppercase tracking-[0.08em]" style={{ color: MUTED }}>
+          Who wins the match? · model estimate
+        </p>
+        <p className="text-xs uppercase tracking-[0.08em]" style={{ color: MUTED }}>
+          {now.after === 0 ? 'Before Game 1' : `After Game ${now.after}`}
         </p>
       </div>
 
-      {/* Trend tabs */}
-      <div className="flex gap-1.5 mt-5 mb-2">
-        {(
-          [
-            ['odds', 'Title odds by game'],
-            ['score', 'Match score by game'],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            aria-pressed={tab === key}
-            className={`text-xs px-3 py-1.5 rounded-md border transition-colors ${
-              tab === key ? 'bg-white text-black border-white font-bold' : 'bg-white/[0.05] text-white/70 border-white/10 hover:bg-white/[0.12]'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3.5">
+        <span className="text-sm whitespace-nowrap" style={{ color: MUTED }}>
+          Gukesh{' '}
+          <b className="text-[26px] md:text-[28px] text-white align-middle" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {pct(g)}
+          </b>
+        </span>
+        <div className="flex h-3 rounded-full overflow-hidden bg-[#2e3036]" role="img" aria-label={summary}>
+          <div style={{ width: pct(g), background: GOLD }} />
+          <div style={{ width: pct(s), background: OFFWHITE }} />
+        </div>
+        <span className="text-sm whitespace-nowrap text-right" style={{ color: MUTED }}>
+          <b className="text-[26px] md:text-[28px] text-white align-middle" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {pct(s)}
+          </b>{' '}
+          Sindarov
+        </span>
       </div>
+      <p className="text-[13px] text-center mt-2.5" style={{ color: MUTED }}>
+        Range {pct(sLow)}–{pct(sHigh)} for Sindarov depending on how much you trust the rating gap · tiebreak chance {pct(now.odds.tiebreak)}
+      </p>
 
-      <div className="bg-black/30 border border-white/[0.06] rounded-lg p-2">
-        {tab === 'odds' ? (
-          <Chart points={oddsPoints} yMax={100} yTicks={[0, 50, 100]} />
-        ) : (
-          <Chart points={scorePoints} yMax={8} yTicks={[0, 2, 4, 6, 8]} targetLine={7.5} />
-        )}
-      </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] text-white/65">
-        <span>
-          <span style={{ color: GUKESH_COLOR }}>●</span> Gukesh
-        </span>
-        <span>
-          <span style={{ color: SINDAROV_COLOR }}>●</span> Sindarov
-        </span>
-        {tab === 'odds' ? (
-          <span>Each draw edges Sindarov closer: fewer games left for Gukesh to overturn the rating gap.</span>
-        ) : (
-          <span>Level so far — the lines separate with the first decisive game. Dashed line: 7½ takes the title.</span>
-        )}
-      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block mt-4" role="img" aria-label={`Trend: ${summary}`}>
+        {[0, 0.25, 0.5, 0.75, 1].map((p) => (
+          <g key={p}>
+            <line x1={padL} x2={W - padR} y1={y(p)} y2={y(p)} stroke="#2e3036" strokeWidth={1} strokeDasharray={p === 0.5 ? '4 4' : undefined} />
+            <text x={padL - 8} y={y(p) + 4} textAnchor="end" fontSize={11} fill={MUTED} fontFamily="monospace">
+              {pct(p)}
+            </text>
+          </g>
+        ))}
+        <text x={W - padR} y={y(1) + 14} textAnchor="end" fontSize={11} fill={FAINT} fontFamily="monospace">
+          Sindarov favoured ↑
+        </text>
+        <text x={W - padR} y={y(0) - 6} textAnchor="end" fontSize={11} fill={FAINT} fontFamily="monospace">
+          Gukesh favoured ↓
+        </text>
+        {Array.from({ length: cols }, (_, i) => (
+          <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize={11} fill={i <= now.after ? MUTED : FAINT} fontFamily="monospace">
+            {i === 0 ? 'Start' : i}
+          </text>
+        ))}
+        <path d={band} fill={OFFWHITE} opacity={0.08} />
+        <path d={line} fill="none" stroke={OFFWHITE} strokeWidth={2.5} strokeLinejoin="round" />
+        {history.map((h, i) => (
+          <circle
+            key={i}
+            cx={x(i)}
+            cy={y(h.odds.sindarov)}
+            r={i === history.length - 1 ? 5 : 3.5}
+            fill={i === history.length - 1 ? OFFWHITE : '#1b1c1f'}
+            stroke={OFFWHITE}
+            strokeWidth={2}
+          >
+            <title>{`${h.label}: Sindarov ${pct(h.odds.sindarov)} · Gukesh ${pct(h.odds.gukesh)}`}</title>
+          </circle>
+        ))}
+      </svg>
+
+      <p className="text-xs leading-relaxed mt-3.5" style={{ color: FAINT }}>
+        Line = Sindarov&rsquo;s chance of winning the match after each game. Elo model on the November ratings ({ODDS_CONFIG.ratings.Gukesh} vs{' '}
+        {ODDS_CONFIG.ratings.Sindarov}), trusting {pct(ODDS_CONFIG.gapShrink)} of the gap, {pct(ODDS_CONFIG.drawRate)} draw rate, +
+        {ODDS_CONFIG.whiteAdvantage} Elo for White, exact over all remaining results. Shaded band = 25–100% trust in the gap. Updated after every
+        game. Not a betting line.
+      </p>
+      <p className="sr-only">Games played so far: {playedCount}.</p>
     </div>
   );
 }

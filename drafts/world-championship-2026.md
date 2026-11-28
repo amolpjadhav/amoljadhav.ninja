@@ -10,15 +10,15 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 ---
 
-### Game 3 — The Rio de Janeiro fight (60 moves, draw)
-
-<div data-widget="wcc-2026" data-game="3" id="game-3" data-show-eval="true" style="scroll-margin-top:96px"></div>
-
----
-
 ### Who’s winning?
 
 <div data-widget="wcc-trend" id="trend"></div>
+
+---
+
+### Game 3 — The Rio de Janeiro fight (60 moves, draw)
+
+<div data-widget="wcc-2026" data-game="3" id="game-3" data-show-eval="true" style="scroll-margin-top:96px"></div>
 
 ---
 
