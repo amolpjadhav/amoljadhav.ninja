@@ -32,6 +32,61 @@ interface LiveData {
   sideToMove?: 'White' | 'Black';
   lastMove?: string | null;
   material?: number;
+  clocks?: (number | null)[];
+  whiteClock?: number | null;
+  blackClock?: number | null;
+  lastMoveAt?: number | null; // estimated epoch ms
+  clockSource?: string;
+}
+
+/** One player's clock strip, placed at their end of the board. */
+function ClockEnd({
+  name,
+  side,
+  clock,
+  active,
+  thinking,
+}: {
+  name: string;
+  side: 'White' | 'Black';
+  clock: number | null;
+  active: boolean;
+  thinking: number;
+}) {
+  const display = clock === null ? null : clock - (active ? thinking : 0);
+  return (
+    <div
+      className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-md border font-mono ${
+        active ? 'border-[#e5c07b]/60 bg-[#e5c07b]/[0.08] text-white/90' : 'border-white/10 bg-white/[0.03] text-white/60'
+      }`}
+      title={active && thinking > 0 ? `Thinking for ~${fmtClock(thinking)}` : undefined}
+    >
+      <span className="inline-flex items-center gap-2 text-xs min-w-0">
+        <span
+          aria-hidden
+          className="inline-block w-2.5 h-2.5 shrink-0 rounded-[2px] border"
+          style={
+            side === 'White'
+              ? { background: '#f5f5f5', borderColor: 'rgba(255,255,255,0.5)' }
+              : { background: '#111111', borderColor: 'rgba(255,255,255,0.55)' }
+          }
+        />
+        <span className="truncate">{name}</span>
+        {active && thinking > 0 ? <span className="text-[#e5c07b] tabular-nums">· ~{fmtClock(thinking)}</span> : null}
+      </span>
+      <span className="text-sm font-bold tabular-nums">{display === null ? '—' : fmtClock(display)}</span>
+    </div>
+  );
+}
+
+/** 4522s -> "1:15:22"; 779s -> "12:59". */
+function fmtClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+  return `${h > 0 ? `${h}:` : ''}${mm}:${String(sec).padStart(2, '0')}`;
 }
 
 const LAST_MOVE_BG = 'rgba(205, 180, 60, 0.45)';
@@ -72,6 +127,14 @@ export default function WccLive() {
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [playing, setPlaying] = useState(false);
   const [showBest, setShowBest] = useState(true);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  // One-second tick for the running clock and thinking counter.
+  useEffect(() => {
+    if (!data || data.status !== 'live') return;
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [data]);
   const moveListRef = useRef<HTMLDivElement>(null);
   const prevLengthRef = useRef(0);
 
@@ -173,6 +236,14 @@ export default function WccLive() {
   const currentEngine = engine[cursor];
   const shareEval = evalLabel(currentEngine, staticEvalPawns(moves, cursor));
 
+  const hasClocks = data.whiteClock != null || data.blackClock != null;
+  const clockFor = (side: 'White' | 'Black') => (side === 'White' ? data.whiteClock ?? null : data.blackClock ?? null);
+  const nameFor = (side: 'White' | 'Black') => ((side === 'White' ? data.white : data.black) ?? side).split(',')[0];
+  const thinkingFor = (side: 'White' | 'Black') =>
+    side === data.sideToMove && data.lastMoveAt ? Math.max(0, (nowMs - data.lastMoveAt) / 1000) : 0;
+  const topSide: 'White' | 'Black' = orientation === 'white' ? 'Black' : 'White';
+  const bottomSide: 'White' | 'Black' = orientation === 'white' ? 'White' : 'Black';
+
   const bestUci = showBest ? currentEngine?.bestMoveUci ?? null : null;
   const bestSan = bestUci ? uciToSan(fen, bestUci) : null;
   const bestPv = bestUci && currentEngine ? pvToSan(fen, currentEngine.pvUci, 5).join(' ') : '';
@@ -234,6 +305,11 @@ export default function WccLive() {
 
       <div className="flex flex-col md:flex-row gap-5 w-full min-w-0">
         <div className="shrink-0 mx-auto md:mx-0" style={{ width: 'min(88vw, 400px)', maxWidth: '100%' }}>
+          {hasClocks && (
+            <div className="mb-2 ml-[26px]">
+              <ClockEnd name={nameFor(topSide)} side={topSide} clock={clockFor(topSide)} active={topSide === data.sideToMove} thinking={thinkingFor(topSide)} />
+            </div>
+          )}
           <div className="flex gap-2">
             <EvalBar moves={moves} cursor={cursor} orientation={orientation} />
             <div className="flex-1 min-w-0 rounded-md overflow-hidden border-[3px] border-[#3a3a3a]" tabIndex={0} aria-label="Live game board. Use left and right arrow keys to step through the moves so far.">
@@ -252,6 +328,12 @@ export default function WccLive() {
               />
             </div>
           </div>
+          {hasClocks && (
+            <div className="mt-2 ml-[26px]">
+              <ClockEnd name={nameFor(bottomSide)} side={bottomSide} clock={clockFor(bottomSide)} active={bottomSide === data.sideToMove} thinking={thinkingFor(bottomSide)} />
+              <p className="text-[10px] text-white/35 font-mono mt-1 text-right">clocks: Lichess broadcast</p>
+            </div>
+          )}
           <p className="text-center text-xs font-mono text-white/60 mt-2" aria-live="polite">
             {currentLabel} · move {cursor} of {moves.length}
           </p>

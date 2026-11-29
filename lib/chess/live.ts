@@ -12,6 +12,41 @@ export interface LiveGame {
   eco: string;
   opening: string; // "Reti — King's Indian attack (Barcza system)"
   moves: string[]; // SAN in play order
+  clocks: (number | null)[]; // seconds remaining after each move (Lichess [%clk]); null when absent
+}
+
+/** Each side's most recent clock in seconds, or null when unknown. */
+export function clocksBySide(game: LiveGame): { white: number | null; black: number | null } {
+  let white: number | null = null;
+  let black: number | null = null;
+  game.clocks.forEach((c, i) => {
+    if (c === null) return;
+    if (i % 2 === 0) white = c;
+    else black = c;
+  });
+  return { white, black };
+}
+
+const INITIAL_SECONDS = 120 * 60;
+const ADDED_AT_41_SECONDS = 30 * 60;
+
+/**
+ * Approximate epoch ms of the last move: scheduled start plus the total
+ * clock time both players have burned. Exact enough pre-move-41 (no
+ * increment in this match's time control); after the move-40 addition the
+ * side pools include the extra 30 minutes. Null without clocks or start.
+ */
+export function estimateLastMoveEpochMs(startsAtMs: number | null, game: LiveGame): number | null {
+  if (!startsAtMs) return null;
+  const { white, black } = clocksBySide(game);
+  if (white === null && black === null) return null;
+  const whiteMoves = Math.ceil(game.moves.length / 2);
+  const blackMoves = Math.floor(game.moves.length / 2);
+  const used = (pool: number, clock: number | null) => (clock === null ? 0 : Math.max(0, pool - clock));
+  const totalUsed =
+    used(INITIAL_SECONDS + (whiteMoves >= 41 ? ADDED_AT_41_SECONDS : 0), white) +
+    used(INITIAL_SECONDS + (blackMoves >= 41 ? ADDED_AT_41_SECONDS : 0), black);
+  return startsAtMs + totalUsed * 1000;
 }
 
 /**
@@ -43,6 +78,12 @@ export function parsePgnGames(pgn: string): LiveGame[] {
   const blocks = pgn.split(/\n(?=\[Event )/).filter((b) => b.trim().length > 0);
   for (const block of blocks) {
     const header = (name: string) => block.match(new RegExp(`\\[${name} "([^"]*)"\\]`))?.[1] ?? '';
+    // Clocks ride inside comments ({ [%clk 1:59:56] }) in SAN order;
+    // collect them before the comment-stripping below removes them.
+    const clocks: (number | null)[] = [];
+    for (const m of block.matchAll(/\[%clk (\d+):(\d{2}):(\d{2})\]/g)) {
+      clocks.push(Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]));
+    }
     const movetext = block
       .replace(/\[.*?\]\s*/g, ' ')
       .replace(/\{[^}]*\}/g, ' ') // clock/annotation comments
@@ -63,6 +104,7 @@ export function parsePgnGames(pgn: string): LiveGame[] {
       eco: header('ECO'),
       opening: openingName ? (variation ? `${openingName} — ${variation}` : openingName) : '',
       moves,
+      clocks: moves.map((_, i) => clocks[i] ?? null),
     });
   }
   return games;
