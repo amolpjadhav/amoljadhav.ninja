@@ -6,7 +6,7 @@ import { Chessboard } from 'react-chessboard';
 import { pairMoves } from '@/lib/chess/wcc2026';
 import { followCursor } from '@/lib/chess/live';
 import { buildLiveShareParams } from '@/lib/chess/live-share';
-import { staticEvalPawns } from '@/lib/chess/eval';
+import { moveQuality, pvToSan, staticEvalPawns, uciToSan } from '@/lib/chess/eval';
 import { appendShareToken, mintShareToken } from '@/lib/share';
 import { EvalBar, EvalGraph, evalLabel, useEngineEvals } from './WccGameViewer';
 
@@ -71,6 +71,7 @@ export default function WccLive() {
   const [cursor, setCursor] = useState(0);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [playing, setPlaying] = useState(false);
+  const [showBest, setShowBest] = useState(true);
   const moveListRef = useRef<HTMLDivElement>(null);
   const prevLengthRef = useRef(0);
 
@@ -95,6 +96,28 @@ export default function WccLive() {
 
   const moves = useMemo(() => data?.moves ?? [], [data]);
   const engine = useEngineEvals(moves);
+
+  // Per-move grades from the engine eval stream: how much win-share each
+  // played move gave away (Lichess-style thresholds, see moveQuality).
+  const qualities = useMemo(
+    () =>
+      moves.map((_, idx) => {
+        const before = engine[idx];
+        const after = engine[idx + 1];
+        if (!before || !after) return null;
+        return moveQuality(before.pawns, after.pawns, idx % 2 === 0 ? 'w' : 'b');
+      }),
+    [engine, moves]
+  );
+  const turningPoints = useMemo(
+    () =>
+      qualities
+        .map((q, idx) => (q && q.quality ? { idx: idx + 1, san: moves[idx], ...q } : null))
+        .filter((x): x is NonNullable<typeof x> => x !== null)
+        .sort((a, b) => b.drop - a.drop)
+        .slice(0, 3),
+    [qualities, moves]
+  );
 
   // New moves arrived: follow if we were on the latest move. Capture the
   // previous length before updating the ref — reading the ref inside the
@@ -149,6 +172,11 @@ export default function WccLive() {
 
   const currentEngine = engine[cursor];
   const shareEval = evalLabel(currentEngine, staticEvalPawns(moves, cursor));
+
+  const bestUci = showBest ? currentEngine?.bestMoveUci ?? null : null;
+  const bestSan = bestUci ? uciToSan(fen, bestUci) : null;
+  const bestPv = bestUci && currentEngine ? pvToSan(fen, currentEngine.pvUci, 5).join(' ') : '';
+  const sideToMoveLabel = fen.split(' ')[1] === 'b' ? 'Black' : 'White';
   // Share freezes the position on screen: FEN + eval ride in the URL and
   // the OG card renders exactly that snapshot (see /api/og/wcc-live).
   const liveShareHref = (token: string | null) => {
@@ -218,6 +246,7 @@ export default function WccLive() {
                   darkSquareStyle: { backgroundColor: '#769656' },
                   lightSquareStyle: { backgroundColor: '#eeeed2' },
                   squareStyles: lastMoveSq ? { [lastMoveSq.from]: { backgroundColor: LAST_MOVE_BG }, [lastMoveSq.to]: { backgroundColor: LAST_MOVE_BG } } : {},
+                  arrows: bestUci ? [{ startSquare: bestUci.slice(0, 2), endSquare: bestUci.slice(2, 4), color: '#e5c07b' }] : [],
                   id: 'wcc-live-board',
                 }}
               />
@@ -264,6 +293,30 @@ export default function WccLive() {
         </div>
 
         <div className="flex-1 min-w-0">
+          <div className="bg-black/30 border border-[#e5c07b]/25 rounded-lg px-3.5 py-3 mb-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] uppercase tracking-wide text-[#e5c07b]/80 font-mono">
+                Stockfish best · {sideToMoveLabel} to move
+              </p>
+              <button
+                onClick={() => setShowBest((s) => !s)}
+                className="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 text-white/60 hover:text-white hover:border-white/30"
+              >
+                {showBest ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {bestSan ? (
+              <>
+                <p className="text-lg font-mono text-white/95 mt-1">
+                  {bestSan} <span className="text-sm text-white/55">{shareEval} · depth {currentEngine?.depth}</span>
+                </p>
+                {bestPv && <p className="text-xs font-mono text-white/50 mt-0.5 truncate">{bestPv}…</p>}
+              </>
+            ) : (
+              <p className="text-sm font-mono text-white/50 mt-1">{showBest ? 'Analysing position…' : 'Best move hidden'}</p>
+            )}
+          </div>
+
           <p className="text-[10px] uppercase tracking-wide text-white/40 mb-1.5 font-mono">Moves so far — click any move to jump to it</p>
           <div ref={moveListRef} className="bg-black/30 rounded-lg border border-white/[0.06] p-2 overflow-auto" style={{ maxHeight: 430 }}>
             <table className="w-full text-sm font-mono">
@@ -281,9 +334,17 @@ export default function WccLive() {
                           <button
                             data-current={current}
                             onClick={() => { setPlaying(false); setCursor(idx); }}
+                            title={
+                              qualities[idx - 1]?.quality
+                                ? `${qualities[idx - 1]?.quality}: eval ${evalLabel(engine[idx - 1], 0)} → ${evalLabel(engine[idx], 0)} (Stockfish)`
+                                : undefined
+                            }
                             className={`px-1.5 py-0.5 rounded text-left ${current ? 'bg-[#e5c07b] text-black font-bold' : 'text-white/80 hover:bg-white/10'}`}
                           >
                             {san}
+                            {qualities[idx - 1]?.quality === 'blunder' && <span className="text-[#e5484d] font-bold">??</span>}
+                            {qualities[idx - 1]?.quality === 'mistake' && <span className="text-[#f0a13c] font-bold">?</span>}
+                            {qualities[idx - 1]?.quality === 'inaccuracy' && <span className="text-[#e5c07b]">?!</span>}
                           </button>
                         </td>
                       );
@@ -294,6 +355,26 @@ export default function WccLive() {
             </table>
             <p className="text-center text-white/50 text-xs py-2 font-mono">* (in progress)</p>
           </div>
+          {turningPoints.length > 0 && (
+            <div className="mt-3">
+              <p className="text-[10px] uppercase tracking-wide text-white/40 mb-1.5 font-mono">Turning points · Stockfish</p>
+              <div className="flex flex-col gap-1.5">
+                {turningPoints.map((tp) => (
+                  <button
+                    key={tp.idx}
+                    onClick={() => { setPlaying(false); setCursor(tp.idx); }}
+                    className="text-left text-xs font-mono px-3 py-2 rounded-lg bg-black/30 border border-white/[0.06] text-white/75 hover:bg-white/[0.06]"
+                  >
+                    <span className={tp.quality === 'blunder' ? 'text-[#e5484d] font-bold' : tp.quality === 'mistake' ? 'text-[#f0a13c] font-bold' : 'text-[#e5c07b]'}>
+                      {Math.ceil(tp.idx / 2)}{tp.idx % 2 === 1 ? '.' : '...'} {tp.san}
+                      {tp.quality === 'blunder' ? '??' : tp.quality === 'mistake' ? '?' : '?!'}
+                    </span>{' '}
+                    {tp.quality} — eval {evalLabel(engine[tp.idx - 1], 0)} → {evalLabel(engine[tp.idx], 0)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="text-[11px] text-white/45 mt-2 font-mono">
             Auto-updates every minute from the live feed (The Week in Chess). When the game ends, its full board appears below like the others.
           </p>
