@@ -1,12 +1,31 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
+import { pairMoves } from '@/lib/chess/wcc2026';
+import { followCursor } from '@/lib/chess/live';
+import { buildLiveShareParams } from '@/lib/chess/live-share';
+import { staticEvalPawns } from '@/lib/chess/eval';
+import { appendShareToken, mintShareToken } from '@/lib/share';
+import { EvalBar, EvalGraph, evalLabel, useEngineEvals } from './WccGameViewer';
+
+function XIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 
 interface LiveData {
   status: 'live' | 'idle' | 'unavailable';
+  round?: string;
   white?: string;
   black?: string;
+  result?: string;
+  eco?: string;
+  opening?: string;
   moves?: string[];
   fen?: string;
   moveNumber?: number;
@@ -15,13 +34,45 @@ interface LiveData {
   material?: number;
 }
 
+const LAST_MOVE_BG = 'rgba(205, 180, 60, 0.45)';
+
+function Chevron({ double, flip }: { double?: boolean; flip?: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ transform: flip ? 'scaleX(-1)' : undefined }} aria-hidden>
+      <path d="M9 3L4 8L9 13" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      {double && <path d="M13 3L8 8L13 13" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  );
+}
+
+function NavBtn({ onClick, disabled, label, children }: { onClick: () => void; disabled: boolean; label: string; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="flex items-center justify-center py-2 rounded-md bg-white/[0.06] text-white/75 border border-white/10 disabled:opacity-25 disabled:cursor-not-allowed hover:bg-white/[0.12] hover:text-white active:scale-95 transition-all"
+    >
+      {children}
+    </button>
+  );
+}
+
 /**
  * Live board for the article: polls /api/wcc/live every 60s and renders
- * only while a game is actually in progress. Between games it renders
- * nothing, so the article layout never shows an empty live box.
+ * only while a game is actually in progress. Same replay widget as the
+ * finished games (step/play/flip, move list, advantage graph) fed by the
+ * moves so far; a reader following live sticks to the latest move, a
+ * reader who stepped back is left where they are (followCursor).
  */
 export default function WccLive() {
   const [data, setData] = useState<LiveData | null>(null);
+  const [cursor, setCursor] = useState(0);
+  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
+  const [playing, setPlaying] = useState(false);
+  const moveListRef = useRef<HTMLDivElement>(null);
+  const prevLengthRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,57 +93,214 @@ export default function WccLive() {
     };
   }, []);
 
+  const moves = useMemo(() => data?.moves ?? [], [data]);
+  const engine = useEngineEvals(moves);
+
+  // New moves arrived: follow if we were on the latest move. Capture the
+  // previous length before updating the ref — reading the ref inside the
+  // state updater would see the new length already (and StrictMode's
+  // double-effect on mount makes that ordering deterministic, not rare).
+  useEffect(() => {
+    const prevLength = prevLengthRef.current;
+    prevLengthRef.current = moves.length;
+    setCursor((c) => followCursor(c, prevLength, moves.length));
+  }, [moves]);
+
+  const { fen, lastMoveSq } = useMemo(() => {
+    const c = new Chess();
+    let last: { from: string; to: string } | null = null;
+    for (const san of moves.slice(0, cursor)) {
+      const m = c.move(san);
+      if (m) last = { from: m.from, to: m.to };
+    }
+    return { fen: c.fen(), lastMoveSq: last };
+  }, [moves, cursor]);
+
+  // Autoplay: advance every 1.4s; stop at the latest move.
+  useEffect(() => {
+    if (!playing || cursor >= moves.length) return;
+    const t = setTimeout(() => setCursor((c) => Math.min(moves.length, c + 1)), 1400);
+    return () => clearTimeout(t);
+  }, [playing, cursor, moves.length]);
+
+  // Keep the current move visible inside the move list (scroll the list
+  // itself, never the page — same rule as WccGameViewer).
+  useEffect(() => {
+    const container = moveListRef.current;
+    const el = container?.querySelector<HTMLElement>('[data-current="true"]');
+    if (!container || !el) return;
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    if (eRect.top < cRect.top || eRect.bottom > cRect.bottom) {
+      container.scrollTop += eRect.top - cRect.top - cRect.height / 2 + eRect.height / 2;
+    }
+  }, [cursor]);
+
   if (!data || data.status !== 'live' || !data.fen) return null;
 
+  const gameNo = Number.parseInt((data.round ?? '').split('.')[0], 10);
   const materialLabel =
     data.material === 0 ? 'material level' : data.material && data.material > 0 ? `White +${data.material}` : `Black +${Math.abs(data.material ?? 0)}`;
-  const recent = (data.moves ?? []).slice(-8);
+  const pairs = pairMoves(moves);
+  const isAtLive = cursor >= moves.length;
+  const effectivePlaying = playing && !isAtLive;
+  const currentLabel =
+    cursor === 0 ? 'Starting position' : `${cursor % 2 === 1 ? `${Math.ceil(cursor / 2)}.` : `${Math.ceil(cursor / 2)}...`} ${moves[cursor - 1]}`;
+
+  const currentEngine = engine[cursor];
+  const shareEval = evalLabel(currentEngine, staticEvalPawns(moves, cursor));
+  // Share freezes the position on screen: FEN + eval ride in the URL and
+  // the OG card renders exactly that snapshot (see /api/og/wcc-live).
+  const liveShareHref = (token: string | null) => {
+    const snap = buildLiveShareParams({
+      gameNo: Number.isInteger(gameNo) ? gameNo : 1,
+      fen,
+      cp: currentEngine && currentEngine.mate === null ? Math.round(currentEngine.pawns * 100) : currentEngine ? null : Math.round(staticEvalPawns(moves, cursor) * 100),
+      mate: currentEngine?.mate ?? null,
+      halfMoves: cursor,
+      lastMove: cursor > 0 ? moves[cursor - 1] : '',
+    });
+    const url = appendShareToken(
+      `https://www.amoljadhav.ai/blog/world-championship-2026?${snap.toString()}#live`,
+      token
+    );
+    const moveNo = Math.max(1, Math.ceil(cursor / 2));
+    const text = `Live now - Game ${gameNo} - World Chess Championship 2026: ${data.white} vs ${data.black}, move ${moveNo}, eval ${shareEval}. Follow every move: #Chess #WorldChessChampionship2026`;
+    return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+  };
+  const freshLiveShareHref = () => liveShareHref(mintShareToken());
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setPlaying(false); setCursor((c) => Math.max(0, c - 1)); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); setPlaying(false); setCursor((c) => Math.min(moves.length, c + 1)); }
+    if (e.key === 'Home') { e.preventDefault(); setCursor(0); }
+    if (e.key === 'End') { e.preventDefault(); setCursor(moves.length); }
+  };
 
   return (
-    <div className="not-prose bg-[#1c1d20] border border-[#e2c27f]/40 rounded-xl p-5 md:p-6 my-6 font-mono" aria-live="polite">
+    <div className="not-prose bg-[#1c1d20] border border-[#e2c27f]/40 rounded-xl p-5 md:p-6 my-6" onKeyDown={onKeyDown}>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <p className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#e2c27f] font-bold">
+        <p className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#e2c27f] font-bold font-mono">
           <span className="relative flex h-2 w-2" aria-hidden>
             <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c27f] opacity-60" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e2c27f]" />
           </span>
-          Live now
+          Live now{Number.isInteger(gameNo) ? ` · Game ${gameNo}` : ''}
         </p>
-        <p className="text-xs text-white/55">
+        <p className="text-xs text-white/55 font-mono">
           Move {data.moveNumber} · {data.sideToMove} to move · {materialLabel}
         </p>
       </div>
 
-      <p className="text-sm text-white/85 mb-3">
-        {data.white} (White) vs {data.black} (Black)
-        {data.lastMove && <span className="text-white/55"> · last move {data.lastMove}</span>}
-      </p>
-
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="shrink-0 mx-auto sm:mx-0" style={{ width: 'min(80vw, 300px)', maxWidth: '100%' }}>
-          <div className="rounded-md overflow-hidden border-[3px] border-[#3a3a3a]">
-            <Chessboard
-              options={{
-                position: data.fen,
-                allowDragging: false,
-                showNotation: true,
-                darkSquareStyle: { backgroundColor: '#769656' },
-                lightSquareStyle: { backgroundColor: '#eeeed2' },
-                id: 'wcc-live-board',
-              }}
-            />
-          </div>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-wide text-white/45 mb-1.5">Latest moves</p>
-          <p className="text-sm text-white/80 leading-relaxed bg-black/30 border border-white/[0.06] rounded-lg px-3 py-2.5">
-            {recent.length ? recent.join('  ') : 'Waiting for the first move…'}
+      <div className="rounded-lg bg-black/30 border border-white/[0.06] px-4 py-3 mb-4">
+        <p className="text-sm text-white/90 font-medium">
+          {data.white} (White) vs {data.black} (Black)
+          {data.lastMove && <span className="text-white/55"> · last move {data.lastMove}</span>}
+        </p>
+        {(data.eco || data.opening) && (
+          <p className="text-xs text-white/50 mt-0.5 font-mono">
+            {data.eco ? `${data.eco} · ` : ''}{data.opening}
           </p>
-          <p className="text-[11px] text-white/45 mt-2">
+        )}
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-5 w-full min-w-0">
+        <div className="shrink-0 mx-auto md:mx-0" style={{ width: 'min(88vw, 400px)', maxWidth: '100%' }}>
+          <div className="flex gap-2">
+            <EvalBar moves={moves} cursor={cursor} orientation={orientation} />
+            <div className="flex-1 min-w-0 rounded-md overflow-hidden border-[3px] border-[#3a3a3a]" tabIndex={0} aria-label="Live game board. Use left and right arrow keys to step through the moves so far.">
+              <Chessboard
+                options={{
+                  position: fen,
+                  boardOrientation: orientation,
+                  allowDragging: false,
+                  showNotation: true,
+                  darkSquareStyle: { backgroundColor: '#769656' },
+                  lightSquareStyle: { backgroundColor: '#eeeed2' },
+                  squareStyles: lastMoveSq ? { [lastMoveSq.from]: { backgroundColor: LAST_MOVE_BG }, [lastMoveSq.to]: { backgroundColor: LAST_MOVE_BG } } : {},
+                  id: 'wcc-live-board',
+                }}
+              />
+            </div>
+          </div>
+          <p className="text-center text-xs font-mono text-white/60 mt-2" aria-live="polite">
+            {currentLabel} · move {cursor} of {moves.length}
+          </p>
+
+          <div className="grid grid-cols-5 gap-1.5 mt-3">
+            <NavBtn onClick={() => { setPlaying(false); setCursor(0); }} disabled={cursor === 0} label="Jump to start"><Chevron double /></NavBtn>
+            <NavBtn onClick={() => { setPlaying(false); setCursor((c) => Math.max(0, c - 1)); }} disabled={cursor === 0} label="Previous move"><Chevron /></NavBtn>
+            <button
+              onClick={() => { if (cursor >= moves.length) setCursor(0); setPlaying((p) => !p); }}
+              aria-label={effectivePlaying ? 'Pause autoplay' : 'Play through the game so far automatically'}
+              className="flex items-center justify-center py-2 rounded-md bg-[#e5c07b] text-black border border-[#e5c07b] hover:brightness-110 active:scale-95 transition-all text-sm font-bold"
+            >
+              {effectivePlaying ? '❚❚' : '▶'}
+            </button>
+            <NavBtn onClick={() => { setPlaying(false); setCursor((c) => Math.min(moves.length, c + 1)); }} disabled={cursor === moves.length} label="Next move"><Chevron flip /></NavBtn>
+            <NavBtn onClick={() => { setPlaying(false); setCursor(moves.length); }} disabled={cursor === moves.length} label="Jump to latest move"><Chevron double flip /></NavBtn>
+          </div>
+          <div className="flex gap-1.5 mt-1.5">
+            <button onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))} className="flex-1 text-xs py-1.5 rounded-md border border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/[0.1]">Flip board</button>
+            {!isAtLive && (
+              <button onClick={() => { setPlaying(false); setCursor(moves.length); }} className="flex-1 text-xs font-semibold py-1.5 rounded-md bg-[#e5c07b] text-black hover:brightness-110 active:scale-[0.98] transition-all">
+                ● Back to live
+              </button>
+            )}
+          </div>
+          <a
+            href={liveShareHref(null)}
+            onClick={(e) => {
+              e.preventDefault();
+              window.open(freshLiveShareHref(), '_blank', 'noopener,noreferrer');
+            }}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 mt-1.5 w-full text-xs font-semibold py-2 rounded-md bg-white text-black hover:bg-[#e5c07b] active:scale-[0.98] transition-all"
+          >
+            <XIcon /> Share this position on X
+          </a>
+          <p className="text-[11px] text-white/35 mt-2 text-center">Tip: click the board, then use ← → arrow keys.</p>
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] uppercase tracking-wide text-white/40 mb-1.5 font-mono">Moves so far — click any move to jump to it</p>
+          <div ref={moveListRef} className="bg-black/30 rounded-lg border border-white/[0.06] p-2 overflow-auto" style={{ maxHeight: 430 }}>
+            <table className="w-full text-sm font-mono">
+              <tbody>
+                {pairs.map((p) => (
+                  <tr key={p.no} className="border-b border-white/[0.04] last:border-0">
+                    <td className="text-white/30 text-right pr-2 py-0.5 w-8">{p.no}.</td>
+                    {(['white', 'black'] as const).map((side) => {
+                      const san = p[side];
+                      if (!san) return <td key={side} />;
+                      const idx = (p.no - 1) * 2 + (side === 'black' ? 2 : 1);
+                      const current = idx === cursor;
+                      return (
+                        <td key={side} className="py-0.5">
+                          <button
+                            data-current={current}
+                            onClick={() => { setPlaying(false); setCursor(idx); }}
+                            className={`px-1.5 py-0.5 rounded text-left ${current ? 'bg-[#e5c07b] text-black font-bold' : 'text-white/80 hover:bg-white/10'}`}
+                          >
+                            {san}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-center text-white/50 text-xs py-2 font-mono">* (in progress)</p>
+          </div>
+          <p className="text-[11px] text-white/45 mt-2 font-mono">
             Auto-updates every minute from the live feed (The Week in Chess). When the game ends, its full board appears below like the others.
           </p>
         </div>
       </div>
+
+      <EvalGraph moves={moves} cursor={cursor} onJump={(i) => { setPlaying(false); setCursor(i); }} />
     </div>
   );
 }

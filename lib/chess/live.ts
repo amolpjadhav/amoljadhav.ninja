@@ -9,7 +9,19 @@ export interface LiveGame {
   white: string;
   black: string;
   result: string; // '*', '1-0', '0-1', '1/2-1/2'
+  eco: string;
+  opening: string; // "Reti — King's Indian attack (Barcza system)"
   moves: string[]; // SAN in play order
+}
+
+/**
+ * Replay cursor when a live game grows: a reader who was at the latest
+ * move stays at the latest move; a reader who stepped back to study an
+ * earlier position is left where they are.
+ */
+export function followCursor(current: number, prevLength: number, nextLength: number): number {
+  if (current >= prevLength) return nextLength;
+  return Math.min(current, nextLength);
 }
 
 export interface LiveState {
@@ -41,7 +53,17 @@ export function parsePgnGames(pgn: string): LiveGame[] {
       .replace(/\s+/g, ' ')
       .trim();
     const moves = movetext ? movetext.split(' ').filter(Boolean) : [];
-    games.push({ round: header('Round'), white: header('White'), black: header('Black'), result: header('Result') || '*', moves });
+    const openingName = header('Opening');
+    const variation = header('Variation');
+    games.push({
+      round: header('Round'),
+      white: header('White'),
+      black: header('Black'),
+      result: header('Result') || '*',
+      eco: header('ECO'),
+      opening: openingName ? (variation ? `${openingName} — ${variation}` : openingName) : '',
+      moves,
+    });
   }
   return games;
 }

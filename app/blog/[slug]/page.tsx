@@ -37,6 +37,7 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
 import SubscribeForm from '@/components/blog/SubscribeForm';
 import { parseShareToken } from '@/lib/share';
+import { buildLiveShareParams, parseLiveShareParams } from '@/lib/chess/live-share';
 
 export const revalidate = 60;
 
@@ -67,7 +68,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ ticker?: string; coin?: string; v?: string; game?: string }>;
+  searchParams: Promise<{ ticker?: string; coin?: string; v?: string; game?: string; live?: string; fen?: string; cp?: string; mate?: string; mv?: string; lm?: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getBlogPost(slug);
@@ -110,6 +111,36 @@ export async function generateMetadata({
   if (slug === WCC_SLUG) {
     const { WCC_GAMES, gameByNumber } = await import('@/lib/chess/wcc2026');
     const playedCount = WCC_GAMES.filter((g) => g.result !== null).length;
+    // Live-position shares (?live=5&fen=…&cp=…, minted by the live
+    // widget's Share button) preview the frozen position: board and
+    // Stockfish eval as they stood when shared (see /api/og/wcc-live).
+    const liveSp = await searchParams;
+    if (liveSp?.live) {
+      const snap = parseLiveShareParams((k) => liveSp[k as keyof typeof liveSp] ?? null);
+      if (snap) {
+        const g = gameByNumber(snap.gameNo);
+        const whiteShort = g?.white ?? 'Sindarov';
+        const blackShort = g?.black ?? 'Gukesh';
+        const whiteFull = whiteShort === 'Gukesh' ? 'Gukesh Dommaraju' : 'Javokhir Sindarov';
+        const blackFull = blackShort === 'Gukesh' ? 'Gukesh Dommaraju' : 'Javokhir Sindarov';
+        const evalText = snap.mate !== null ? (snap.mate > 0 ? `#${snap.mate}` : `-#${-snap.mate}`) : `${(snap.cp ?? 0) >= 0 ? '+' : ''}${((snap.cp ?? 0) / 100).toFixed(2)}`;
+        const moveNo = Math.max(1, Math.ceil(snap.halfMoves / 2));
+        const liveTitle = `Live · Game ${snap.gameNo}: ${whiteFull} vs ${blackFull} — move ${moveNo}, eval ${evalText} | World Chess Championship 2026`;
+        const liveDescription = `Game ${snap.gameNo} in Geneva, shared mid-game at move ${moveNo}${snap.lastMove ? ` (last move ${snap.lastMove})` : ''}. Stockfish eval ${evalText}. Follow every move live on the interactive board.`;
+        const cardParams = buildLiveShareParams(snap);
+        cardParams.set('w', whiteFull);
+        cardParams.set('b', blackFull);
+        if (shareV) cardParams.set('v', shareV);
+        const liveImages = [{ url: `${SITE_URL}/api/og/wcc-live?${cardParams.toString()}`, width: 1200, height: 630, alt: liveTitle }];
+        return {
+          ...fallback,
+          title: `${liveTitle} | Amol Jadhav`,
+          description: liveDescription,
+          openGraph: { title: liveTitle, description: liveDescription, type: 'article', images: liveImages },
+          twitter: { card: 'summary_large_image', title: liveTitle, description: liveDescription, images: liveImages.map((i) => i.url) },
+        };
+      }
+    }
     // Per-game shares (?game=3, minted by each board's Share on X button)
     // preview that game's own card: result, opening and final position.
     const gameParam = Number.parseInt((await searchParams)?.game ?? '', 10);

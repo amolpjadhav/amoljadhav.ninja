@@ -23,6 +23,8 @@ export async function GET() {
         white: state.game.white,
         black: state.game.black,
         result: state.game.result,
+        eco: state.game.eco,
+        opening: state.game.opening,
         moves: state.game.moves,
         fen: state.fen,
         moveNumber: state.moveNumber,

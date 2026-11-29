@@ -5,6 +5,51 @@ import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
 import { WCC, WCC_GAMES, formatScore, gamePgn, matchScore, pairMoves, resultLabel, type WccGame } from '@/lib/chess/wcc2026';
 import { appendShareToken, mintShareToken } from '@/lib/share';
+import { staticEvalPawns, evalWinShare, type EngineEval } from '@/lib/chess/eval';
+
+// Engine evals (Lichess cloud Stockfish via /api/chess/eval), cached per
+// FEN across every board on the page. undefined = not fetched yet,
+// null = Lichess has no eval (fall back to the quick static eval).
+const engineCache = new Map<string, Promise<EngineEval | null>>();
+
+function fetchEngineEval(fen: string): Promise<EngineEval | null> {
+  let p = engineCache.get(fen);
+  if (!p) {
+    p = fetch(`/api/chess/eval?fen=${encodeURIComponent(fen)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && j.source === 'lichess' ? (j as EngineEval) : null))
+      .catch(() => null);
+    engineCache.set(fen, p);
+  }
+  return p;
+}
+
+export function useEngineEvals(moves: string[]): (EngineEval | null | undefined)[] {
+  const fens = useMemo(() => {
+    const c = new Chess();
+    const out = [c.fen()];
+    for (const san of moves) {
+      try { c.move(san); } catch { break; }
+      out.push(c.fen());
+    }
+    return out;
+  }, [moves]);
+  const [evals, setEvals] = useState<(EngineEval | null | undefined)[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(fens.map((f) => fetchEngineEval(f))).then((res) => {
+      if (!cancelled) setEvals(res);
+    });
+    return () => { cancelled = true; };
+  }, [fens]);
+  return evals;
+}
+
+export function evalLabel(e: EngineEval | null | undefined, staticPawns: number): string {
+  if (e?.mate) return e.mate > 0 ? `#${e.mate}` : `-#${-e.mate}`;
+  const v = e ? e.pawns : staticPawns;
+  return `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
+}
 
 const LAST_MOVE_BG = 'rgba(205, 180, 60, 0.45)';
 
@@ -40,41 +85,40 @@ function NavBtn({ onClick, disabled, label, children }: { onClick: () => void; d
 }
 
 
-const PIECE_VALUE: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
-// Simplified piece-square tables (from White's side, a8 first).
-const PST: Record<string, number[]> = {
-  p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
-  n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
-  b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
-  r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 5,0,0,0,0,0,0,5, 0,0,0,5,5,0,0,0],
-  q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
-  k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
-};
-
-/** Quick static evaluation in pawns (material + piece placement). Positive = White better. */
-function staticEvalPawns(moves: string[], upto: number): number {
-  const chess = new Chess();
-  for (const san of moves.slice(0, upto)) chess.move(san);
-  let cp = 0;
-  const board = chess.board();
-  for (let r = 0; r < 8; r++) {
-    for (let c = 0; c < 8; c++) {
-      const cell = board[r][c];
-      if (!cell) continue;
-      const idx = cell.color === 'w' ? r * 8 + c : (7 - r) * 8 + c;
-      const v = PIECE_VALUE[cell.type] + (PST[cell.type]?.[idx] ?? 0);
-      cp += cell.color === 'w' ? v : -v;
-    }
-  }
-  return Math.max(-6, Math.min(6, cp / 100));
+/** Vertical eval bar for the left of the board: White's share grows
+ * from the bottom. Shared by the finished games and the live widget. */
+export function EvalBar({ moves, cursor, orientation }: { moves: string[]; cursor: number; orientation: 'white' | 'black' }) {
+  const engine = useEngineEvals(moves);
+  const current = engine[cursor];
+  const staticPawns = staticEvalPawns(moves, cursor);
+  const pawns = current ? current.pawns : staticPawns;
+  const share = evalWinShare(pawns);
+  const whitePct = Math.round((orientation === 'white' ? share : 1 - share) * 100);
+  const label = evalLabel(current, staticPawns);
+  const source = current ? `Stockfish (Lichess cloud, depth ${current.depth})` : 'quick static evaluation';
+  return (
+    <div className="flex flex-col items-center gap-1.5 shrink-0" aria-label={`Evaluation ${label} for White`}>
+      <div
+        className="relative w-[18px] flex-1 min-h-[120px] rounded-full overflow-hidden border border-white/25 bg-[#151515]"
+        role="img"
+        title={`Eval ${label} — ${source}`}
+      >
+        <div className="absolute inset-x-0 bottom-0 bg-[#e8e6df] transition-all duration-300" style={{ height: `${whitePct}%` }} />
+        <div className="absolute inset-x-0 top-1/2 h-px bg-[#e5c07b]" />
+      </div>
+      <span className="text-[10px] font-mono text-white/60">{label}</span>
+    </div>
+  );
 }
 
-function EvalGraph({ moves, cursor, onJump }: { moves: string[]; cursor: number; onJump: (i: number) => void }) {
+export function EvalGraph({ moves, cursor, onJump }: { moves: string[]; cursor: number; onJump: (i: number) => void }) {
+  const engine = useEngineEvals(moves);
   const evals = useMemo(() => {
     const out = [0];
-    for (let i = 1; i <= moves.length; i++) out.push(staticEvalPawns(moves, i));
+    for (let i = 1; i <= moves.length; i++) out.push(engine[i] ? engine[i].pawns : staticEvalPawns(moves, i));
     return out;
-  }, [moves]);
+  }, [moves, engine]);
+  const currentEngine = engine[cursor];
   const W = 640;
   const H = 120;
   const sx = (i: number) => (i / Math.max(1, moves.length)) * W;
@@ -98,7 +142,10 @@ function EvalGraph({ moves, cursor, onJump }: { moves: string[]; cursor: number;
         <circle cx={sx(cursor)} cy={sy(evals[cursor])} r={4} fill="#e5c07b" />
       </svg>
       <p className="text-[11px] text-white/50 mt-1">
-        Quick static evaluation (material + piece placement), not engine analysis. Gold marker = board position above. Click the graph to jump. Now: {evals[cursor] >= 0 ? '+' : ''}{evals[cursor].toFixed(2)}.
+        {currentEngine
+          ? `Stockfish evaluation (Lichess cloud, depth ${currentEngine.depth}) where available; quick static eval otherwise.`
+          : 'Quick static evaluation (material + piece placement) — engine eval still loading or unavailable.'}{' '}
+        Gold marker = board position above. Click the graph to jump. Now: {evalLabel(currentEngine, staticEvalPawns(moves, cursor))}.
       </p>
     </div>
   );
@@ -301,19 +348,22 @@ export default function WccGameViewer({ game: gameProp, collapsed, showEval }: {
         <div className="flex flex-col md:flex-row gap-5 w-full min-w-0">
           {/* Board */}
           <div className="shrink-0 mx-auto md:mx-0" style={{ width: 'min(88vw, 400px)', maxWidth: '100%' }}>
-            <div className="rounded-md overflow-hidden border-[3px] border-[#3a3a3a]" tabIndex={0} aria-label={`Game ${game.n} board. Use left and right arrow keys to step through moves.`}>
-              <Chessboard
-                options={{
-                  position: fen,
-                  boardOrientation: orientation,
-                  allowDragging: false,
-                  showNotation: true,
-                  darkSquareStyle: { backgroundColor: '#769656' },
-                  lightSquareStyle: { backgroundColor: '#eeeed2' },
-                  squareStyles: lastMove ? { [lastMove.from]: { backgroundColor: LAST_MOVE_BG }, [lastMove.to]: { backgroundColor: LAST_MOVE_BG } } : {},
-                  id: `wcc-2026-game-${game.n}`,
-                }}
-              />
+            <div className="flex gap-2">
+              <EvalBar moves={game.moves} cursor={cursor} orientation={orientation} />
+              <div className="flex-1 min-w-0 rounded-md overflow-hidden border-[3px] border-[#3a3a3a]" tabIndex={0} aria-label={`Game ${game.n} board. Use left and right arrow keys to step through moves.`}>
+                <Chessboard
+                  options={{
+                    position: fen,
+                    boardOrientation: orientation,
+                    allowDragging: false,
+                    showNotation: true,
+                    darkSquareStyle: { backgroundColor: '#769656' },
+                    lightSquareStyle: { backgroundColor: '#eeeed2' },
+                    squareStyles: lastMove ? { [lastMove.from]: { backgroundColor: LAST_MOVE_BG }, [lastMove.to]: { backgroundColor: LAST_MOVE_BG } } : {},
+                    id: `wcc-2026-game-${game.n}`,
+                  }}
+                />
+              </div>
             </div>
             <p className="text-center text-xs font-mono text-white/60 mt-2" aria-live="polite">
               {currentLabel} · move {cursor} of {game.moves.length}
