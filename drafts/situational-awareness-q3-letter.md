@@ -11,7 +11,7 @@ A summary of Situational Awareness's Q3 2026 investor letter (dated November 24,
 - Situational Awareness, Leopold Aschenbrenner's AI hedge fund, returned **+438.7% in the first half of 2026**, then **−67% in July** when leveraged AI longs fell and its software shorts rallied against it.
 - The fund sold most of its public book in one block trade (to Citadel, per Reuters), removed all financing leverage, and still finished September **+88.5% for the year** — a $100 stake became about $539 in June and about $189 by September 30.
 - The fix, per the Q3 letter: no borrowed money, a new risk function, and one rule — "Volatility, yes; existential risk, even if we are totally wrong, never." But the rebuilt book is mostly **call options**, which is leverage by another name.
-- Aschenbrenner remains maximally bullish: AI labs past a $1 trillion revenue run rate by end-2027, superintelligence in 2028, and most of the S&P 500 worth little.
+- Aschenbrenner remains maximally bullish: Anthropic and OpenAI combined past a $1 trillion revenue run rate by end-2027 (Anthropic alone plausibly close), superintelligence in 2028, and most of the S&P 500 worth little.
 - The lesson is not about AI. It is about surviving to be right.
 
 ### Why this fund matters
@@ -97,7 +97,7 @@ Aschenbrenner frames the stakes himself: either he or the market has "an extraor
 
 | Prediction (from the letter) | Deadline | How to check it | Status, Nov 2026 |
 |---|---|---|---|
-| AI labs exit 2027 above a $1T annualized revenue run rate | Dec 2027 | Anthropic + OpenAI reported revenue | Pending — Anthropic was at ~$81B annualized in Oct 2026 (per the letter) |
+| Anthropic + OpenAI combined exit 2027 above a $1T annualized revenue run rate (his "naive curve fit" reportedly says $6T; Anthropic alone could approach $1T) | Dec 2027 | Anthropic + OpenAI reported revenue | Pending — Anthropic was at ~$81B annualized in Oct 2026 (per the letter); the buyside expects $120–200B combined by end-2027 (per the letter) |
 | Claude automates 95% of Anthropic's R&D work | Nov 2027 | Anthropic disclosures / S-1 updates | Pending |
 | Superintelligence; "a civilization of alien geniuses" | 2028 | His words, his deadline | Pending |
 | ~400 of the S&P 500, Nvidia included, end up worth little | "In not so many years" | Index composition and market caps | Pending — Nvidia up only ~5% since the fund launched (per the letter) |
