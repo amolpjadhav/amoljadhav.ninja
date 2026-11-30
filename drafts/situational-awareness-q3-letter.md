@@ -6,7 +6,25 @@ A summary of Situational Awareness's Q3 2026 investor letter (dated November 24,
 
 **Source:** The letter was marked confidential and not to be forwarded without the fund's written consent, but a copy has circulated online (one reader reached it through a publicly posted Drive link on X). Quotes here are from the full text as read by those readers and from press coverage — WSJ, Bloomberg, Reuters, FT and NYT. The fund did not comment on the coverage. Figures are the fund's own, unaudited (the letter notes no independent party audited the report). Where the letter and the press disagree, both versions are shown.
 
-### The scoreboard
+### TL;DR
+
+- Situational Awareness, Leopold Aschenbrenner's AI hedge fund, returned **+438.7% in the first half of 2026**, then **−67% in July** when leveraged AI longs fell and its software shorts rallied against it.
+- The fund sold most of its public book in one block trade (to Citadel, per Reuters), removed all financing leverage, and still finished September **+88.5% for the year** — a $100 stake became about $539 in June and about $189 by September 30.
+- The fix, per the Q3 letter: no borrowed money, a new risk function, and one rule — "Volatility, yes; existential risk, even if we are totally wrong, never." But the rebuilt book is mostly **call options**, which is leverage by another name.
+- Aschenbrenner remains maximally bullish: AI labs past a $1 trillion revenue run rate by end-2027, superintelligence in 2028, and most of the S&P 500 worth little.
+- The lesson is not about AI. It is about surviving to be right.
+
+### Why this fund matters
+
+Aschenbrenner is the 25-year-old former OpenAI researcher whose 2024 essay *Situational Awareness* argued AGI arrives this decade — then raised a fund to trade on it. Per the letter, it launched in November 2024 with a bit over $100M, opened 2026 above $4B, and multiplied nearly tenfold by the end of June (about 90% of it profit), to a reported $40–45 billion. It is the purest public test of the AGI trade: one thesis, expressed at maximum size. What happened to it in July is what happens to every crowded, leveraged trade eventually — it just happened at 5× speed.
+
+### The year in one chart
+
+**+438.7%** first half · **−67%** July · **−65%** Q3 · **+88.5%** year to September 30 · assets **~$45B → ~$10B**
+
+<div data-widget="line-trend" data-eyebrow="Fund value, indexed (Jan 1 = 100)" data-caption="Reported net returns, indexed: +438.7% to June 30 (539), -67% in July (178), then a partial rebuild to +88.5% for the year by September 30 (188.5). The July leg is the story." data-points='[{"label":"Jan 1","value":100},{"label":"Jun 30","value":539},{"label":"Jul 31","value":178},{"label":"Sep 30","value":188.5}]' data-mark-index="2" data-mark-label="July: -67%"></div>
+
+If you saw "up about 80% for the year" in the July coverage and +88.5% here, both are right: ~80% was the figure *after* July; August–September added the rest. The arithmetic also shows in the quarter: July was −67% but Q3 as a whole was −65%, so the other two months combined gained roughly 6% (0.35 ÷ 0.33 ≈ 1.06) while the book was rebuilt smaller and unlevered.
 
 | When | What happened |
 |---|---|
@@ -19,28 +37,30 @@ A summary of Situational Awareness's Q3 2026 investor letter (dated November 24,
 | Q3 2026 (Jul–Sep) | −65.0% net after fees |
 | 2026 through Sep 30 | +88.5% net after fees |
 
-Make it concrete with $100 invested on January 1: about **$539 at the end of June, about $189 at the end of September**. Both numbers in the title are true at once, and that round trip is the story. Situational Awareness is the AI hedge fund founded by Leopold Aschenbrenner, the 25-year-old former OpenAI researcher whose 2024 essay *Situational Awareness* argued AGI arrives this decade. Per the letter, net assets multiplied nearly tenfold in the first half of 2026 (about 90% of it profit), taking the fund to a reported $40–45 billion — then it lost two-thirds of its value in weeks. Note the Q3 window closes September 30, ahead of the October acceleration in the AI selloff.
+The public record shows the shrinkage precisely: the fund's Form 13F (filed November 16) lists **$1.58 billion** of US-listed positions at September 30, down 92% from $20.24 billion at June 30 — 23 entries across nine issuers, about two-thirds of it call options (Bloom Energy, Nebius, SanDisk and a memory ETF) at underlying value. Two cautions on that number: a 13F omits shorts, private stakes and non-US listings, so the 92% drop mixes losses, selling and deleveraging — it is not a −92% return. And a 13F can hide hedges entirely: the filing showed a $5.57B Micron *long* at June 30 even though the letter describes a Micron *short* as a hedge (likely held in swaps or puts, which a 13F doesn't show).
 
-### How the fund traded
-
-The book was the essay, expressed with borrowed money:
-
-- **Long AI infrastructure** — chips, memory, data centres and power: reported positions included SK Hynix, Micron, SanDisk and CoreWeave. (The 13F shows a $5.57B Micron long at June 30; the letter's Micron short was likely held via swaps or puts, which a 13F doesn't show.)
-- **Short software and IT services** — a book built on the view that Claude Code and Cowork would hurt software, IT outsourcing and consulting firms (Cognizant and Workday among them, per full-letter readers).
-- **How much leverage? The two accounts differ.** The letter itself says the fund entered July about **1.6× long and 1× short** of net assets. July press coverage put leverage at close to **4× capital**. Both are shown here rather than averaged; the letter's is the fund's own figure.
-
-That construction is why +438.7% in six months was possible. It is also why one bad month compounded.
-
-### How July unravelled
+### How a 439% gain became a near-wipeout in 31 days
 
 - **July, through the 22nd** — Per the letter's own post-mortem: its AI longs fell 50–65% (the letter's figures; Micron fell ~29% and SanDisk ~47% in July trading); the hedges moved too little — its Micron short fell ~30% while the Hynix long fell 55–65% — and the software/IT shorts rallied 30–50% *against* the fund. The letter puts the fund down ~31% gross by July 22.
 - **July 24** — Aschenbrenner writes to investors: +438.7% for the half year, describes the selloff as one of the most attractive buying windows since early 2025, and — in a postscript — welcomes existing investors to add capital before August 1. Six days later came the block trade.
 - **July 29–30** — One block trade covers every short and sells roughly half the public long exposure (per the letter). The fund says it removed any reliance on prime-broker leverage; the letter names no buyer and mentions no margin calls. Reuters and Bloomberg, citing sources, reported the other version: lenders were making margin calls and Citadel bought most of the public stock holdings, some positions at a discount of more than 10%. "Most" and "roughly half" measure different things, and the two accounts do not line up — that discrepancy is unresolved.
 - **July 31** — The fund tells investors it finished July down 67% net: "we let you down this month"; it had come "closer to permanent capital impairment than is acceptable."
 
-Afterwards, assets were reported around $10 billion, with the Anthropic private stake doing much of the work of keeping the year positive. The public record shows the shrinkage precisely: the fund's Form 13F (filed November 16) lists **$1.58 billion** of US-listed positions at September 30, down 92% from $20.24 billion at June 30 — 23 entries across nine issuers, about two-thirds of it call options (Bloom Energy, Nebius, SanDisk and a memory ETF) at underlying value. A 13F omits shorts, private stakes and non-US listings, so it is a floor on the public book, not the fund's size.
+In the letter's own words: "Given how much AI stocks fell, July should have been a 50%+ drawdown. But while we delivered the drawdown, we came too close to failing on survivability."
 
-### The new risk doctrine — concretely
+### Why it happened: leverage, concentration, and crowded shorts
+
+Strip the story down and it is a cause chain, not a stock-picking failure:
+
+- **Concentrated longs** in one theme — chips, memory, data centres and power (SK Hynix, Micron, SanDisk, CoreWeave among reported names).
+- **A short book aimed at the same theme's victims** — software and IT-services firms (Cognizant, Workday among them) that AI was supposed to eat. When AI stocks fell, the victims *rallied*: the hedge paid out in reverse.
+- **Borrowed money on top.** Here the accounts conflict, so both stand: the letter says the fund entered July about **1.6× long and 1× short** of net assets; July press coverage put leverage at close to **4× capital**.
+- **Margin pressure turned a drawdown into a forced sale** (per Reuters/Bloomberg; the letter itself describes the same days as self-catalysing — each loss making the next harder to manage).
+- **One block trade ended it:** shorts covered, half the longs gone, leverage zero.
+
+Being early, the letter concedes, is the same as being wrong — with leverage, it is also the same as being done.
+
+### What changed — and is it actually safer?
 
 The Q3 letter's most quoted line is its new rule:
 
@@ -61,34 +81,53 @@ July, it says, "exposed a failure in how I built the fund." What changed:
 
 **The regulators and the brokers.** The SEC has subpoenaed the fund's Wall Street lenders — Goldman Sachs, JPMorgan, Citigroup and Bank of America — seeking records on the trades and leverage they financed (NYT, August 24). An SEC inquiry does not mean any firm or individual is the focus of an investigation, and a probe can end without an enforcement action. On brokers, the picture is split, not cosy: JPMorgan cut off lending to the fund after the near-collapse (Reuters, September 11, citing a source); Goldman, Citigroup and Bank of America remain active brokers; and the fund has recently started working with Clear Street. One disclosure deserves a flag of its own: ZeroHedge's read of the letter reports that it volunteers that Aschenbrenner's wife is chief of staff to Anthropic CEO Dario Amodei, that the two never discuss confidential company information, and that Anthropic trades now need preclearance — relevant context when Anthropic is the fund's top holding (Anthropic listed on Nasdaq on November 19 at $83 a share).
 
-Also concrete is what remains undisclosed: no leverage ceiling, no position limits, and no August or September monthly returns — the +88.5% year-to-date figure has no audited bridge behind it.
+### No leverage, but mostly calls: what that really means
 
-### The letter in its own words
+The letter's cleanest claim — no financing leverage since July — deserves one asterisk, and it is sitting in the fund's own 13F. About two-thirds of the September filing's reported value is **call options**. A call is not borrowed stock, but it is absolutely leverage, delivered through the option's Greeks instead of a margin loan:
 
-The most-circulated lines, labelled:
+- **Delta leverage.** One at-the-money call controls 100 shares for a fraction of their price. At an illustrative $6 premium on a $100 stock (a typical 3-month at-the-money price), $100 of premium buys about 16 calls — over $1,600 of stock notionally, roughly $800 of it delta-adjusted on day one (delta ~0.5) — and that exposure grows automatically if the stock rises (gamma) and shrinks if it falls.
+- **Drawdown behaviour.** If that stock drops 30% in a month, the share investor is down 30%. The call holder is typically down 85–95%: the option is far out of the money, implied volatility usually falls after the panic, and a month of time decay (theta) is gone. The position cannot margin-call you — the max loss is the premium — but the premium can go to near-zero while the thesis is still "right."
+- **That is exactly this fund's risk shape.** ZeroHedge's read of the September filing put roughly $315M in deep out-of-the-money calls, with every underlying down 36–58% since. No lender can force a sale, which fixes July's failure mode. But a book that is two-thirds calls can still halve in a bad quarter without a single margin call — which is, arithmetically, what a −65% quarter on an "unlevered" book looks like.
 
-> **On being wrong:** "We also learned how wrong we could be, and how merciless the market is when we are."
+So: safer against *ruin-by-lender*, not safer against *loss*. The letter fixed the mechanism that nearly killed it, not the concentration that caused the drawdown. (The worked numbers above are illustrative, at typical at-the-money pricing — not the fund's actual strikes, which a 13F does not disclose.)
 
-> **On what to own:** "Perhaps the best 'buy and hold' asset we can come up with is the Mona Lisa."
+### The predictions, on the record
 
-> **On 2028:** "By 2028, barring a regulatory ban, a civilization of alien geniuses will arrive."
+Aschenbrenner frames the stakes himself: either he or the market has "an extraordinary amount of egg on the face in a year." These are the checkable ones. This table will be updated as deadlines land.
 
-Two more carry the argument:
+| Prediction (from the letter) | Deadline | How to check it | Status, Nov 2026 |
+|---|---|---|---|
+| AI labs exit 2027 above a $1T annualized revenue run rate | Dec 2027 | Anthropic + OpenAI reported revenue | Pending — Anthropic was at ~$81B annualized in Oct 2026 (per the letter) |
+| Claude automates 95% of Anthropic's R&D work | Nov 2027 | Anthropic disclosures / S-1 updates | Pending |
+| Superintelligence; "a civilization of alien geniuses" | 2028 | His words, his deadline | Pending |
+| ~400 of the S&P 500, Nvidia included, end up worth little | "In not so many years" | Index composition and market caps | Pending — Nvidia up only ~5% since the fund launched (per the letter) |
+| Gold collapses once asteroids are mined | Early 2030s | Gold price, asteroid-mining reality | Pending (and unfalsifiable near-term) |
+| The best buy-and-hold asset is the Mona Lisa | None | The Louvre is not selling | Standing advice, "See you at the Louvre" |
 
-> "Given how much AI stocks fell, July should have been a 50%+ drawdown. But while we delivered the drawdown, we came too close to failing on survivability."
+The shorter version of the same bet: today's setup offers "the highest potential return we have seen in the lifetime of the fund," most companies lose "most of their value" once AI builds more advanced AI, and ">$500T of wealth will be created, and ~$500T of wealth will be destroyed."
 
-> "Gold. With your long-duration bond portfolio wiped out, you park your wealth in gold. Unfortunately, if AI-accelerated technological progress means that we are able to mine the asteroids in the early 2030s, gold will become ample, and prices will collapse."
+### What we still don't know
 
-### What he thinks happens next
+- **Who bought the block, and were there margin calls?** The letter names no buyer and mentions no margin calls; Reuters/Bloomberg reported both. Unresolved.
+- **How much leverage, really?** 1.6× long / 1× short (letter) vs ~4× (press). Both are shown above; neither is audited.
+- **August and September returns.** No monthly figures and no audited bridge from July's "~+80% for the year" to September's +88.5%.
+- **The option book's strikes and expiries.** A 13F shows underlying share counts, not strike prices — so the true delta of the rebuilt book cannot be computed from public filings.
+- **Where the SEC inquiry goes.** Subpoenas to lenders are a records request, not a finding.
 
-- Leading labs end 2027 at an annualized revenue run rate of **more than $1 trillion** (his own "naive curve fit" reportedly says $6 trillion).
-- Today's setup offers "the highest potential return we have seen in the lifetime of the fund."
-- Three years of AI progress in 2027 is his median (internal model range: two to six); the market, he says, prices 0.3–0.6 of a normal year.
-- Most companies lose "most of their value" once AI builds more advanced AI; even Nvidia, AMD, Microsoft, Apple and the "Elonverse" (SpaceX, Tesla) can lose their moats. ">$500T of wealth will be created, and ~$500T of wealth will be destroyed."
-- The letter signs off its investing section: "See you at the Louvre."
+### Lessons for your own portfolio
 
-### How to read this letter
+- **Risk of ruin is the only risk that compounds to zero.** A 67% month needs +203% to recover. The fund survived it only because it had +439% banked first; the same July at a normal fund ends the firm.
+- **Direction is not enough; survival is the position.** Aschenbrenner was arguably *right* about AI in July — memory, Anthropic and capex were his winning themes — and nearly died anyway. Timing and financing are part of the trade, not admin.
+- **Hedges that share your thesis are not hedges.** Shorting AI's victims felt like balance; it was the same bet twice. When the theme reversed, both sides lost together.
+- **Crowded plus leveraged means you sell when others decide.** The block trade happened on the lenders' calendar, at a reported double-digit discount on some positions — not on the manager's.
+- **"No leverage" can still mean leveraged exposure.** Calls, like any convex instrument, trade a capped loss for violent drawdowns. Read your own book by delta and worst-month, not by whether a margin loan exists.
 
-It is two documents. The first is a risk post-mortem more candid than most: being right about AGI did not protect a leveraged, concentrated book from one month when both sides moved against it — and, on the fund's own telling, it nearly did not survive. The second is a pitch that nothing has changed: the manager who lost 65% in a quarter calls this the best opportunity of the fund's life. The first is checkable against the record above, including where the letter and the press still disagree. The second rests on dated, falsifiable predictions ($1 trillion of lab run rate by end-2027, superintelligence in 2028) — check those against the calendar, not the market's mood.
+### My take
 
-*This is a summary of a confidential investor letter that has circulated online and of press coverage of it, not investment advice.*
+Read the letter as two documents. The first is a risk post-mortem more candid than most: being right about AGI did not protect a leveraged, concentrated book from one month when both sides moved against it — and, on the fund's own telling, it nearly did not survive. The second is a pitch that nothing has changed: the manager who lost 65% in a quarter calls this the best opportunity of the fund's life, now expressed mostly through call options. The first is checkable against the record above, including where the letter and the press still disagree. The second rests on dated, falsifiable predictions — check those against the calendar, not the market's mood.
+
+### Sources and disclosure
+
+Sources: the fund's letters as read by full-letter readers (Sulat, ZeroHedge) and reported by the [Wall Street Journal](https://www.wsj.com/finance/investing/aschenbrenners-situational-awareness-tells-investors-it-lost-65-in-third-quarter-de8e9797), Bloomberg, Reuters, the FT and the New York Times (July–November 2026); the fund's Form 13F filed November 16, 2026. Quotes are reproduced as published by those outlets.
+
+*Disclosure: this is a summary and analysis of a confidential investor letter that has circulated online and of press coverage of it. It is not investment advice. The fund is private; nothing here is a recommendation to buy or sell any security mentioned.*
