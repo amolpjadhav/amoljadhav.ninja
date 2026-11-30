@@ -89,7 +89,7 @@ function renderDraft() {
     .filter((block) => !/^-{3,}\s*$/.test(block.trim()))
     .map((block) => {
       const b = block.trim();
-      if (/^#{2,3} /.test(b)) return `<h3>${inline(b.replace(/^#{2,3} /, '').trim())}</h3>`;
+      if (/^#{2,3} /.test(b)) return `<h2>${inline(b.replace(/^#{2,3} /, '').trim())}</h2>`;
       const lines = b.split('\n').map((l) => l.trim());
       if (lines.length > 1 && lines.every((l) => l.startsWith('|'))) return renderTable(lines);
       if (lines.every((l) => l.startsWith('>'))) {

@@ -83,6 +83,7 @@ import WccTrend from './WccTrend';
 import WccSchedule from './WccSchedule';
 import WccStats from './WccStats';
 import WccLive from './WccLive';
+import SubscribeBlock from './SubscribeBlock';
 
 // Article content (stored as HTML in Supabase) can embed a widget by
 // including a placeholder element with a matching data-widget value, e.g.:
@@ -172,4 +173,5 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'wcc-schedule': WccSchedule,
   'wcc-stats': WccStats,
   'wcc-live': WccLive,
+  'subscribe-block': SubscribeBlock,
 };

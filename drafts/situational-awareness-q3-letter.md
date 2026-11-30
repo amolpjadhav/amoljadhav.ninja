@@ -4,6 +4,8 @@
 
 A summary of Situational Awareness's Q3 2026 investor letter (dated November 24, 2026, ~165–167 pages) — the quarter ended September 30, 2026, reported November 25, 2026.
 
+*Updated Nov 30, 2026.*
+
 **Source:** The letter was marked confidential and not to be forwarded without the fund's written consent, but a copy has circulated online (one reader reached it through a publicly posted Drive link on X). Quotes here are from the full text as read by those readers and from press coverage — WSJ, Bloomberg, Reuters, FT and NYT. The fund did not comment on the coverage. Figures are the fund's own, unaudited (the letter notes no independent party audited the report). Where the letter and the press disagree, both versions are shown.
 
 ### TL;DR
@@ -16,7 +18,7 @@ A summary of Situational Awareness's Q3 2026 investor letter (dated November 24,
 
 ### Why this fund matters
 
-Aschenbrenner is the 25-year-old former OpenAI researcher whose 2024 essay *Situational Awareness* argued AGI arrives this decade — then raised a fund to trade on it. Per the letter, it launched in November 2024 with a bit over $100M, opened 2026 above $4B, and multiplied nearly tenfold by the end of June (about 90% of it profit), to a reported $40–45 billion. It is the purest public test of the AGI trade: one thesis, expressed at maximum size. What happened to it in July is what happens to every crowded, leveraged trade eventually — it just happened at 5× speed.
+Aschenbrenner is the 25-year-old former OpenAI researcher whose 2024 essay *Situational Awareness* argued AGI arrives this decade — then raised a fund to trade on it. Per the letter, it launched in November 2024 with a bit over $100M and opened 2026 above $4B; by the end of June, returns were 5.4x for the year (+438.7%) and assets roughly 11x the January level at the reported ~$45B peak, including inflows (about 90% of the growth was profit, per the letter). It is the purest public test of the AGI trade: one thesis, expressed at maximum size. What happened to it in July is what happens to every crowded, leveraged trade eventually — it just happened at 5× speed.
 
 ### The year in one chart
 
@@ -33,11 +35,12 @@ If you saw "up about 80% for the year" in the July coverage and +88.5% here, bot
 | Jan–Jun 2026 | +438.7% (July 24 letter; ~+1,551% since inception) |
 | July 2026 | −67% net in one month |
 | Jul 29–30 | Block trade: all shorts covered, roughly half the public longs sold (per the letter) |
-| Aug–Sep 2026 | Book rebuilt unlevered; ~70% public / 30% private after Anthropic's IPO |
+| Aug–Sep 2026 | Book rebuilt unlevered, mostly in call options |
 | Q3 2026 (Jul–Sep) | −65.0% net after fees |
 | 2026 through Sep 30 | +88.5% net after fees |
+| Nov 19, 2026 | Anthropic lists on Nasdaq at $83; the book returns to its usual ~70% public / 30% private mix |
 
-The public record shows the shrinkage precisely: the fund's Form 13F (filed November 16) lists **$1.58 billion** of US-listed positions at September 30, down 92% from $20.24 billion at June 30 — 23 entries across nine issuers, about two-thirds of it call options (Bloom Energy, Nebius, SanDisk and a memory ETF) at underlying value. Two cautions on that number: a 13F omits shorts, private stakes and non-US listings, so the 92% drop mixes losses, selling and deleveraging — it is not a −92% return. And a 13F can hide hedges entirely: the filing showed a $5.57B Micron *long* at June 30 even though the letter describes a Micron *short* as a hedge (likely held in swaps or puts, which a 13F doesn't show).
+The public record shows the shrinkage precisely: the fund's Form <abbr title="Form 13F: the quarterly holdings report US institutional managers must file with the SEC; it covers US-listed long positions only">13F</abbr> (filed November 16) lists **$1.58 billion** of US-listed positions at September 30, down 92% from $20.24 billion at June 30 — 23 entries across nine issuers, about two-thirds of it call options (Bloom Energy, Nebius, SanDisk and a memory ETF) at underlying value. Two cautions on that number: a 13F omits shorts, private stakes and non-US listings, so the 92% drop mixes losses, selling and deleveraging — it is not a −92% return. And a 13F can hide hedges entirely: the filing showed a $5.57B Micron *long* at June 30 even though the letter describes a Micron *short* as a hedge (likely held in swaps or puts, which a 13F doesn't show).
 
 ### How a 439% gain became a near-wipeout in 31 days
 
@@ -46,7 +49,11 @@ The public record shows the shrinkage precisely: the fund's Form 13F (filed Nove
 - **July 29–30** — One block trade covers every short and sells roughly half the public long exposure (per the letter). The fund says it removed any reliance on prime-broker leverage; the letter names no buyer and mentions no margin calls. Reuters and Bloomberg, citing sources, reported the other version: lenders were making margin calls and Citadel bought most of the public stock holdings, some positions at a discount of more than 10%. "Most" and "roughly half" measure different things, and the two accounts do not line up — that discrepancy is unresolved.
 - **July 31** — The fund tells investors it finished July down 67% net: "we let you down this month"; it had come "closer to permanent capital impairment than is acceptable."
 
+Two numbers in that timeline measure different things: the ~31% by July 22 is *gross* (<abbr title="Gross: before management/performance fees and financing costs. Net: what investors actually keep after them">gross vs net</abbr>) at mid-month, while −67% is the *net* figure after the final week — the shorts rallying further, the forced block sale, and financing costs included.
+
 In the letter's own words: "Given how much AI stocks fell, July should have been a 50%+ drawdown. But while we delivered the drawdown, we came too close to failing on survivability."
+
+<div data-widget="subscribe-block"></div>
 
 ### Why it happened: leverage, concentration, and crowded shorts
 
@@ -85,8 +92,8 @@ July, it says, "exposed a failure in how I built the fund." What changed:
 
 The letter's cleanest claim — no financing leverage since July — deserves one asterisk, and it is sitting in the fund's own 13F. About two-thirds of the September filing's reported value is **call options**. A call is not borrowed stock, but it is absolutely leverage, delivered through the option's Greeks instead of a margin loan:
 
-- **Delta leverage.** One at-the-money call controls 100 shares for a fraction of their price. At an illustrative $6 premium on a $100 stock (a typical 3-month at-the-money price), $100 of premium buys about 16 calls — over $1,600 of stock notionally, roughly $800 of it delta-adjusted on day one (delta ~0.5) — and that exposure grows automatically if the stock rises (gamma) and shrinks if it falls.
-- **Drawdown behaviour.** If that stock drops 30% in a month, the share investor is down 30%. The call holder is typically down 85–95%: the option is far out of the money, implied volatility usually falls after the panic, and a month of time decay (theta) is gone. The position cannot margin-call you — the max loss is the premium — but the premium can go to near-zero while the thesis is still "right."
+- **Delta leverage.** Options trade in contracts of 100 shares: an illustrative $6-per-share call on a $100 stock costs **$600 per contract and controls $10,000 of stock** at $100 — about **16.7x <abbr title="Notional: the full value of the underlying shares a contract controls (100 shares x price), not the cash paid for the contract">notional</abbr> exposure per premium dollar**, and roughly half that again on a <abbr title="Delta: how much an option's price moves for a $1 move in the stock; an at-the-money call starts near 0.5">delta</abbr>-adjusted basis (delta ~0.5). That exposure then grows automatically if the stock rises (gamma) and shrinks if it falls.
+- **Drawdown behaviour.** If that stock drops 30% in a month, the share investor is down 30%. The call holder can lose most or all of the premium: the option is far out of the money, implied volatility usually falls after the panic, and a month of time decay (<abbr title="Theta: the daily time decay of an option's value as expiry approaches">theta</abbr>) is gone. The position cannot margin-call you — the max loss is the premium — but the premium can go to near-zero while the thesis is still "right."
 - **That is exactly this fund's risk shape.** ZeroHedge's read of the September filing put roughly $315M in deep out-of-the-money calls, with every underlying down 36–58% since. No lender can force a sale, which fixes July's failure mode. But a book that is two-thirds calls can still halve in a bad quarter without a single margin call — which is, arithmetically, what a −65% quarter on an "unlevered" book looks like.
 
 So: safer against *ruin-by-lender*, not safer against *loss*. The letter fixed the mechanism that nearly killed it, not the concentration that caused the drawdown. (The worked numbers above are illustrative, at typical at-the-money pricing — not the fund's actual strikes, which a 13F does not disclose.)
@@ -105,6 +112,8 @@ Aschenbrenner frames the stakes himself: either he or the market has "an extraor
 | The best buy-and-hold asset is the Mona Lisa | None | The Louvre is not selling | Standing advice, "See you at the Louvre" |
 
 The shorter version of the same bet: today's setup offers "the highest potential return we have seen in the lifetime of the fund," most companies lose "most of their value" once AI builds more advanced AI, and ">$500T of wealth will be created, and ~$500T of wealth will be destroyed."
+
+Why the $1T-versus-$120–200B gap is the whole ballgame: the buyside estimate extrapolates the labs' *current* growth curve; the letter's number assumes AI starts improving AI itself ("recursive self-improvement"), so revenue growth bends upward instead of decaying — roughly, agents taking a few percent of the world's ~$30T white-collar wage bill. If the bend is real, the letter is conservative; if growth merely continues, the buyside is right and the letter is off by ~5x. That single assumption is doing more work than every position in the fund.
 
 ### What we still don't know
 
@@ -130,4 +139,4 @@ Read the letter as two documents. The first is a risk post-mortem more candid th
 
 Sources: the fund's letters as read by full-letter readers (Sulat, ZeroHedge) and reported by the [Wall Street Journal](https://www.wsj.com/finance/investing/aschenbrenners-situational-awareness-tells-investors-it-lost-65-in-third-quarter-de8e9797), Bloomberg, Reuters, the FT and the New York Times (July–November 2026); the fund's Form 13F filed November 16, 2026. Quotes are reproduced as published by those outlets.
 
-*Disclosure: this is a summary and analysis of a confidential investor letter that has circulated online and of press coverage of it. It is not investment advice. The fund is private; nothing here is a recommendation to buy or sell any security mentioned.*
+*Disclosure: this is a summary and analysis of a confidential investor letter that has circulated online and of press coverage of it. It is not investment advice, and nothing here is a recommendation to buy or sell any security mentioned. Holdings disclosure: the author holds no position in Situational Awareness LP; positions in any security named here, if held, are individual brokerage holdings unrelated to the fund.*
