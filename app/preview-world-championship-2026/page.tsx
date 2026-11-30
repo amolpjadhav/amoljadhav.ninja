@@ -81,8 +81,10 @@ const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Ge
 <h3>Who’s winning?</h3>
 <div data-widget="wcc-trend" id="trend"></div>
 
+<h3>Game 5 — First blood: Sindarov strikes (47 moves, 1-0)</h3>
+<div data-widget="wcc-2026" data-game="5" id="game-5" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 4 — The Petrov holds (34 moves, draw)</h3>
-<div data-widget="wcc-2026" data-game="4" id="game-4" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<div data-widget="wcc-2026" data-game="4" id="game-4" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 3 — The Rio de Janeiro fight (60 moves, draw)</h3>
 <div data-widget="wcc-2026" data-game="3" id="game-3" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 2 — Twenty moves of London (20 moves, draw)</h3>
@@ -113,7 +115,7 @@ const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Ge
 <p>Each game above has its own board. The arrows step one move at a time, the outer arrows jump to the start or the final position, and the play button runs the whole game through at reading speed. Click any move in the list to jump straight to that position — the yellow notes under the board mark the moments that mattered. Flip the board to see it from Black's side, use your arrow keys once you've clicked the board, and copy or download the PGN if you want to analyse it in your own tools.</p>
 <p>Take the quiz: this article has a 6-question quiz (the “Take the quiz” button at the top) on the players, the format and the Berlin — or drill openings any time in the Chess Openings quiz.</p>
 <p>New here? The moves are written in algebraic notation — <code>e4</code>, <code>Nf3</code>, <code>O-O</code>. If that looks like code, it is, and it takes ten minutes to learn: start with the Chess Notation Trainer, then come back and read these games fluently.</p>
-<p>This page is updated after every game — bookmark it and check back after each round. Next up: Game 5 on Sunday 29 November, Sindarov with White.</p>
+<p>This page is updated after every game — bookmark it and check back after each round. Next up: Game 6 on Monday 30 November, Gukesh with White and a point to chase.</p>
 <h3>Sources</h3>
 <p>Game moves: The Week in Chess PGN file (wch26.pgn). Reports cross-checked against ChessBase and Chess.com. Official event: FIDE World Championship (worldchampionship.fide.com). Ratings: FIDE November 2026 list. Title odds: this site’s Elo Monte Carlo model (10,000 simulations, assumptions printed with the chart).</p>`;
 
