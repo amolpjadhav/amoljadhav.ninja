@@ -18,9 +18,15 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 ---
 
+### Game 6 — Second strike: Sindarov's brilliancy with Black (25 moves, 0-1)
+
+<div data-widget="wcc-2026" data-game="6" id="game-6" data-show-eval="true" style="scroll-margin-top:128px"></div>
+
+---
+
 ### Game 5 — First blood: Sindarov strikes (47 moves, 1-0)
 
-<div data-widget="wcc-2026" data-game="5" id="game-5" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<div data-widget="wcc-2026" data-game="5" id="game-5" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 
 ---
 
@@ -86,7 +92,7 @@ Take the quiz: this article has a 6-question quiz (the “Take the quiz” butto
 
 New here? The moves are written in algebraic notation — `e4`, `Nf3`, `O-O`. If that looks like code, it is, and it takes ten minutes to learn: start with [Chess Notation Trainer](/blog/chess-notation), then come back and read these games fluently. For the openings appearing in this match, see [The Italian Game](/blog/italian-game) and [The French Defence](/blog/french-defense).
 
-This page is updated after every game — bookmark it and check back after each round. Next up: Game 6 on Monday 30 November, Gukesh with White and a point to chase.
+This page is updated after every game — bookmark it and check back after each round. Next up: after the rest day on Tuesday 1 December, Game 7 on Wednesday 2 December — Sindarov with White and a two-point lead, Gukesh with Black and a match to save.
 
 ### Sources
 
