@@ -37,7 +37,7 @@ export default function MarketStrip({ items }: { items: StripItem[] }) {
       </p>
 
       <ul className="font-sans text-sm tabular-nums">
-        {items.map((item) => {
+        {items.filter((item) => item.changePct !== null).map((item) => {
           const move = formatChangePct(item.changePct);
           return (
             <li key={item.label} className="flex items-baseline justify-between gap-2 py-0.5">

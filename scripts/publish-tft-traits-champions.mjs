@@ -30,7 +30,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const SLUG = 'tft-set-18-comps-all-27-teams-for-enchanted-wilds';
+const SLUG = 'tft-set-18-comps-all-45-teams-for-enchanted-wilds';
 const ANCHOR = '<h3>Three habits that beat any tier list</h3>';
 
 const SECTION = `<h3>Traits and champions</h3>

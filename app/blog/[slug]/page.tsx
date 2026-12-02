@@ -36,6 +36,7 @@ import QuizModal from '@/components/blog/QuizModal';
 import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
 import SubscribeForm from '@/components/blog/SubscribeForm';
+import AuthorBox from '@/components/blog/AuthorBox';
 import { parseShareToken } from '@/lib/share';
 import { buildLiveShareParams, parseLiveShareParams } from '@/lib/chess/live-share';
 
@@ -501,6 +502,8 @@ export default async function BlogPostPage({
               </span>
             </Link>
           )}
+
+          <AuthorBox />
 
           <div className="mt-10">
             <SubscribeForm accent={categoryColor(post.category)} />

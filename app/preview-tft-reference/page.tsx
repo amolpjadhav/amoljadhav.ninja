@@ -4,6 +4,10 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
 import Header from '@/components/layout/Header';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 // LOCAL-ONLY PREVIEW — not wired to Supabase, not linked from the site.
 // This is just the new "Traits and champions" section of the published TFT
 // Set 18 article, so it can be read in place before it goes live.

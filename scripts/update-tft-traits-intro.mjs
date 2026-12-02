@@ -25,7 +25,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const SLUG = 'tft-set-18-comps-all-27-teams-for-enchanted-wilds';
+const SLUG = 'tft-set-18-comps-all-45-teams-for-enchanted-wilds';
 
 const PARAGRAPH =
   '<p>Every champion carries one or two traits &mdash; a tag like Elderwood or Brawler. ' +

@@ -25,7 +25,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
 });
 
 const TITLE = 'TFT Set 18 Comps: All 45 Teams for Enchanted Wilds';
-const SLUG = 'tft-set-18-comps-all-27-teams-for-enchanted-wilds';
+const SLUG = 'tft-set-18-comps-all-45-teams-for-enchanted-wilds';
 const CATEGORY = 'Gaming';
 const EXCERPT =
   'A comp sheet to keep open while you play. All 45 Enchanted Wilds teams with early board, final board and item priority \u2014 searchable by champion, grouped by tier, and laid out by the rows you actually place units in.';

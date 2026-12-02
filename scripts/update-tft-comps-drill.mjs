@@ -22,7 +22,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const SLUG = 'tft-set-18-comps-all-27-teams-for-enchanted-wilds';
+const SLUG = 'tft-set-18-comps-all-45-teams-for-enchanted-wilds';
 
 const DRILL_SECTION = `
 <h3>Drill: build a board from memory</h3>

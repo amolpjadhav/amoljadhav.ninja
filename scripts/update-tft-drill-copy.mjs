@@ -26,7 +26,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const SLUG = 'tft-set-18-comps-all-27-teams-for-enchanted-wilds';
+const SLUG = 'tft-set-18-comps-all-45-teams-for-enchanted-wilds';
 
 // Each edit is an exact string swap. `from` must appear exactly once.
 const EDITS = [

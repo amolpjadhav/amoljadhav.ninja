@@ -90,7 +90,7 @@ const QUIZ = [
 ];
 
 const CONTENT = `
-<p>There are 36 core items, and every game hands you the same eight components. This sheet lists all of them — recipe, what it does, and which champions actually want it right now, counted off all 45 boards in the <a href="/blog/tft-set-18-comps-all-27-teams-for-enchanted-wilds">Set 18 comps sheet</a>. If recipes themselves are still fuzzy, start with the <a href="/blog/teamfight-tactics-tftitems-your-super-simple-guide-to-gearing-up-your-champions">beginner&rsquo;s items guide</a> — it teaches what each component does first.</p>
+<p>There are 36 core items, and every game hands you the same eight components. This sheet lists all of them — recipe, what it does, and which champions actually want it right now, counted off all 45 boards in the <a href="/blog/tft-set-18-comps-all-45-teams-for-enchanted-wilds">Set 18 comps sheet</a>. If recipes themselves are still fuzzy, start with the <a href="/blog/teamfight-tactics-tftitems-your-super-simple-guide-to-gearing-up-your-champions">beginner&rsquo;s items guide</a> — it teaches what each component does first.</p>
 <div data-widget="tft-items-sheet" data-eyebrow="Set 18 items cheat sheet" data-caption="Every core item, its two components, and the three champions asking for it loudest. ★ is a carry — the unit its team is built around. Filter by who the item helps, or flip to By champion to start from a unit instead."></div>
 <h3>Slam first, ask later</h3>
 <p>The biggest beginner mistake with items is waiting. Components sitting on your bench do nothing; a slammed item starts winning fights immediately, and you get the components back when you sell the holder.</p>

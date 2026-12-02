@@ -204,9 +204,7 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="border-t border-[#0aee3c]/20 py-6 text-center text-[#0aee3c]/60">
-        <p>&copy; {new Date().getFullYear()} Amol Jadhav. All rights reserved.</p>
-      </footer>
+      {/* Site-wide footer lives in the root layout. */}
     </>
   );
 }

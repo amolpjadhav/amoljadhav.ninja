@@ -48,9 +48,17 @@ export default function ContactPage() {
 
       <main className="min-h-screen pt-24 pb-12 px-4">
         <div className="container mx-auto max-w-2xl">
-          <h1 className="text-4xl font-bold text-[#0aee3c] mb-8 animate-fadeIn">
+          <h1 className="text-4xl font-bold text-[#0aee3c] mb-3 animate-fadeIn">
             Get In Touch
           </h1>
+          <p className="text-white/60 mb-8 animate-fadeIn">
+            Corrections, questions, and ideas for what to cover next are all welcome — send them below, or email me
+            directly at{' '}
+            <a href="mailto:hello@amoljadhav.ai" className="text-[#0aee3c] underline underline-offset-2">
+              hello@amoljadhav.ai
+            </a>
+            .
+          </p>
 
           <div className="bg-black/50 border border-[#0aee3c]/20 rounded-lg p-8 animate-fadeInUp">
             <form onSubmit={handleSubmit} className="space-y-6">

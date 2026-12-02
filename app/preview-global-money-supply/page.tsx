@@ -4,6 +4,10 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
 import Header from '@/components/layout/Header';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 // LOCAL-ONLY PREVIEW — not wired to Supabase, not linked from the site.
 // Delete this route once the draft is reviewed and published for real.
 

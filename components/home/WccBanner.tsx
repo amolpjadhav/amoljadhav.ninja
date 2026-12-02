@@ -52,6 +52,7 @@ export default function WccBanner() {
 
   // Live stat from /api/wcc/live, polled once a minute while a game is on.
   const [liveStat, setLiveStat] = useState<string | null>(null);
+  const [liveSeenAt, setLiveSeenAt] = useState<number | null>(null);
   useEffect(() => {
     if (!isStarted) return;
     let cancelled = false;
@@ -61,6 +62,7 @@ export default function WccBanner() {
         const json = (await res.json()) as { status?: string; moveNumber?: number; sideToMove?: string; lastMove?: string | null };
         if (!cancelled && json.status === 'live') {
           setLiveStat(`Move ${json.moveNumber} · ${json.sideToMove} to move${json.lastMove ? ` · last ${json.lastMove}` : ''}`);
+          setLiveSeenAt(Date.now());
         }
       } catch {
         /* banner keeps the plain LIVE NOW state */
@@ -73,6 +75,13 @@ export default function WccBanner() {
       clearInterval(id);
     };
   }, [isStarted]);
+
+  // Staleness guard: the banner may only call itself LIVE when the live
+  // feed has confirmed a game in progress within the last 8 hours. If the
+  // feed stalls or the game ended without a result being entered, it
+  // falls back to the between-games state instead of claiming LIVE all day.
+  const STALE_MS = 8 * 3600_000;
+  const isLive = isLiveWindow && liveSeenAt !== null && nowMs !== null && nowMs - liveSeenAt < STALE_MS;
 
   let countdownTime: string | null = null;
   if (next && startMs !== null && nowMs !== null && !isStarted) {
@@ -87,19 +96,19 @@ export default function WccBanner() {
   return (
     <section aria-label="World Chess Championship 2026" className="relative mt-8 animate-fadeIn">
       <Link
-        href={isStarted ? '/blog/world-championship-2026#live' : '/blog/world-championship-2026'}
+        href={isLive ? '/blog/world-championship-2026#live' : '/blog/world-championship-2026'}
         className="group block rounded-2xl border border-[#e2c27f]/35 bg-[#141518] px-5 py-4 sm:px-6 hover:border-[#e2c27f]/70 transition-colors"
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#e2c27f]">
-              {isLiveWindow && (
+              {isLive && (
                 <span className="relative flex h-2 w-2" aria-hidden>
                   <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c27f] opacity-60" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e2c27f]" />
                 </span>
               )}
-              {isLiveWindow ? 'Live · ' : ''}World Chess Championship 2026 · Geneva
+              {isLive ? 'Live · ' : ''}World Chess Championship 2026 · Geneva
             </p>
             <p className="mt-1.5 font-serif text-xl sm:text-2xl font-bold text-white/95 leading-tight">
               Gukesh <span style={{ color: 'var(--wp-gukesh)' }}>{formatScore(score.gukesh)}</span>
@@ -121,12 +130,17 @@ export default function WccBanner() {
           </div>
           <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
             {next && nowMs !== null && (
-              isStarted ? (
+              isLive ? (
                 <div>
                   <p className="font-mono text-[22px] leading-none font-bold uppercase" style={{ color: 'var(--wp-gukesh)' }}>
                     Game {next.n} · Live now
                   </p>
                   {liveStat && <p className="font-mono text-[11px] text-white/60 mt-1.5 sm:text-right">{liveStat}</p>}
+                </div>
+              ) : isStarted ? (
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">Game {next.n} · in progress</p>
+                  <p className="font-mono text-[13px] text-white/60 mt-1">Live feed unavailable — follow the tracker</p>
                 </div>
               ) : (
                 <div>
@@ -138,7 +152,7 @@ export default function WccBanner() {
               )
             )}
             <span className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-[#e2c27f] px-4 py-2.5 font-mono text-sm font-bold text-black group-hover:brightness-110 group-active:scale-[0.98] transition-all">
-              {next ? (isStarted ? `Watch Game ${next.n}` : 'Follow every game') : 'Relive the match'} <span aria-hidden>→</span>
+              {next ? (isLive ? `Watch Game ${next.n}` : 'Follow every game') : 'Relive the match'} <span aria-hidden>→</span>
             </span>
           </div>
         </div>

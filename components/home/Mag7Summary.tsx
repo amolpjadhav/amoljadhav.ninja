@@ -58,18 +58,21 @@ export default function Mag7Summary({ limit = MAG7.length }: { limit?: number })
   const row = (hidden: boolean) => (
     <div aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
       {symbols.map((symbol) => {
+        const hasMove = moves.has(symbol) && moves.get(symbol) !== null;
         const move = formatChangePct(moves.get(symbol) ?? null);
         return (
           <a
             key={symbol}
             href={`${LOOKUP_PATH}?ticker=${encodeURIComponent(symbol)}`}
-            aria-label={`${symbol}, ${move.text}. Look up.`}
+            aria-label={hasMove ? `${symbol}, ${move.text}. Look up.` : `${symbol}. Look up.`}
             className="flex items-center gap-1 px-2.5 font-sans text-sm tabular-nums"
           >
             <span className="text-white/80">{symbol}</span>
-            <span className={TONE_TEXT[move.tone]}>
-              {move.tone === 'up' ? '▲' : move.tone === 'down' ? '▼' : '•'} {move.text}
-            </span>
+            {hasMove && (
+              <span className={TONE_TEXT[move.tone]}>
+                {move.tone === 'up' ? '▲' : move.tone === 'down' ? '▼' : '•'} {move.text}
+              </span>
+            )}
           </a>
         );
       })}
