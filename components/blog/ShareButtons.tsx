@@ -27,11 +27,13 @@ export default function ShareButtons({
   slug,
   text,
   quiz,
+  hashtags,
 }: {
   title: string;
   slug: string;
   text?: string;
   quiz?: boolean;
+  hashtags?: string[];
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -40,8 +42,11 @@ export default function ShareButtons({
   // fresh token at click time; the article metadata passes it through
   // to og:image. Rendered hrefs stay token-free (no hydration drift).
   const freshShareUrl = () => appendShareToken(base, mintShareToken());
+  const shareText = hashtags && hashtags.length > 0
+    ? `${text ?? title} ${hashtags.map((h) => `#${h.replace(/^#/, '')}`).join(' ')}`
+    : (text ?? title);
   const xIntent = (url: string) =>
-    `https://twitter.com/intent/tweet?text=${encodeURIComponent(text ?? title)}&url=${encodeURIComponent(url)}`;
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`;
   const linkedInIntent = (url: string) =>
     `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 

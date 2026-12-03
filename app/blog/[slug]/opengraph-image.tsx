@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { supabase } from '@/lib/supabase';
 import { buildWccOgImage } from '@/app/api/og/wcc/card';
 import { buildSaOgImage } from '@/app/api/og/situational-awareness/card';
+import { buildPostQuantumOgImage } from '@/app/api/og/post-quantum/card';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -14,6 +15,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   // The Situational Awareness Q3 letter gets its Mona Lisa quote card
   // (same image as /api/og/situational-awareness).
   if (slug === 'situational-awareness-q3-letter') return buildSaOgImage();
+  // The post-quantum article gets its banner as the OG image (two lock
+  // cards + progress bars), same card as /api/og/post-quantum.
+  if (slug === 'post-quantum-era-explained') return buildPostQuantumOgImage();
   const { data: post } = await supabase
     .from('blog_posts')
     .select('title')

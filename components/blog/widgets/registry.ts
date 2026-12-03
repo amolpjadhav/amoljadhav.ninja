@@ -84,6 +84,10 @@ import WccSchedule from './WccSchedule';
 import WccStats from './WccStats';
 import WccLive from './WccLive';
 import SubscribeBlock from './SubscribeBlock';
+import QuantumRiskCalculator from './QuantumRiskCalculator';
+import QuantumGapChart from './QuantumGapChart';
+import ShorDemo from './ShorDemo';
+import QubitExplainer from './QubitExplainer';
 
 // Article content (stored as HTML in Supabase) can embed a widget by
 // including a placeholder element with a matching data-widget value, e.g.:
@@ -174,4 +178,8 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'wcc-stats': WccStats,
   'wcc-live': WccLive,
   'subscribe-block': SubscribeBlock,
+  'quantum-risk-calculator': QuantumRiskCalculator,
+  'quantum-gap-chart': QuantumGapChart,
+  'shor-demo': ShorDemo,
+  'qubit-explainer': QubitExplainer,
 };

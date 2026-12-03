@@ -448,7 +448,11 @@ export default async function BlogPostPage({
 
             {!isPodcast && !isTickerPage && !isLookup && (
               <div className="flex items-center gap-3 mt-5">
-                <ShareButtons title={post.title} slug={post.slug} />
+                <ShareButtons
+                  title={post.title}
+                  slug={post.slug}
+                  hashtags={post.slug === 'post-quantum-era-explained' ? ['QuantumComputing', 'Cryptography', 'Bitcoin'] : undefined}
+                />
                 <LikeButton slug={post.slug} initialLikes={post.likes} />
                 <ViewCounter slug={post.slug} initialViews={post.views ?? 0} />
               </div>
