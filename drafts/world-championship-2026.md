@@ -18,9 +18,15 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 ---
 
+### Game 9 — The one that got away (41 moves, draw)
+
+<div data-widget="wcc-2026" data-game="9" id="game-9" data-show-eval="true" style="scroll-margin-top:128px"></div>
+
+---
+
 ### Game 8 — The English yields nothing (41 moves, draw)
 
-<div data-widget="wcc-2026" data-game="8" id="game-8" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<div data-widget="wcc-2026" data-game="8" id="game-8" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 
 ---
 
@@ -104,7 +110,7 @@ Take the quiz: this article has a 6-question quiz (the “Take the quiz” butto
 
 New here? The moves are written in algebraic notation — `e4`, `Nf3`, `O-O`. If that looks like code, it is, and it takes ten minutes to learn: start with [Chess Notation Trainer](/blog/chess-notation), then come back and read these games fluently. For the openings appearing in this match, see [The Italian Game](/blog/italian-game) and [The French Defence](/blog/french-defense).
 
-This page is updated after every game — bookmark it and check back after each round. Game 9 is live today, Friday 4 December: Sindarov with White, Gukesh with Black and a Modern Defence on the board — follow it on the live board at the top of this page.
+This page is updated after every game — bookmark it and check back after each round. Next up: after the rest day on Saturday 5 December, Game 10 on Sunday 6 December — Gukesh with White, five games left, and a title slipping away.
 
 ### Sources
 
