@@ -86,6 +86,7 @@ function renderDraft() {
     .split(/\n\s*\n/)
     .filter((block) => block.trim())
     .filter((block) => !block.trim().startsWith('# '))
+    .filter((block) => !/^Category:\s/.test(block.trim()))
     .filter((block) => !/^-{3,}\s*$/.test(block.trim()))
     .map((block) => {
       const b = block.trim();

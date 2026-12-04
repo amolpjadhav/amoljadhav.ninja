@@ -86,6 +86,7 @@ import WccLive from './WccLive';
 import SubscribeBlock from './SubscribeBlock';
 import QuantumRiskCalculator from './QuantumRiskCalculator';
 import QuantumGapChart from './QuantumGapChart';
+import QuantumBanner from './QuantumBanner';
 import ShorDemo from './ShorDemo';
 import QubitExplainer from './QubitExplainer';
 
@@ -180,6 +181,7 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'subscribe-block': SubscribeBlock,
   'quantum-risk-calculator': QuantumRiskCalculator,
   'quantum-gap-chart': QuantumGapChart,
+  'quantum-banner': QuantumBanner,
   'shor-demo': ShorDemo,
   'qubit-explainer': QubitExplainer,
 };

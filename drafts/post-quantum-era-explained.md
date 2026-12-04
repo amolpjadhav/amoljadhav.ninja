@@ -4,14 +4,7 @@ Category: AI
 
 ---
 
-**What it would take to break today's internet locks**
-
-A normal computer thinks with light switches: on or off. A quantum computer thinks with spinning coins — a bit of heads and a bit of tails at the same time, until you look. One coin falls over almost at once, so the machine groups thousands together to keep checking each other. Those coins are qubits.
-
-- **RSA-2048** (older HTTPS, signatures). Puzzle: find the 2 hidden primes inside a 617-digit number. Normal computers: ~630,000 years with a billion processors. Quantum needs: ~1,400 error-corrected qubits (Gidney, 2025). Breaking it gets you: read recorded traffic, forge signatures.
-- **ECC-256** (most HTTPS, Bitcoin). Puzzle: find the secret multiplier on a curve. Normal computers: ~700x the age of the universe. Quantum needs: ~1,200 error-corrected qubits (Google, 2026). Breaking it gets you: read recorded HTTPS, spend coins from exposed Bitcoin addresses.
-
-**How far along are we?** Physical qubits: 2,310 of ~500,000 (0.5%). Error-corrected qubits: 8 of ~1,200 (0.7%). If machines doubled every 1–2 years: ~8–18 years — a scenario, not a forecast. Or: find a shortcut in the math — no new machine needed; this week an AI found one for the new locks, but only at key sizes nobody uses. The new locks (ML-KEM) are built to survive even that machine: ~10^29 years for a normal computer, still out of reach for a quantum one.
+<div data-widget="quantum-banner"></div>
 
 ### What is a lock?
 
