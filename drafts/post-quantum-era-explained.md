@@ -67,6 +67,8 @@ Breaking the locks above needs machines far bigger than any that exist. In 2019,
 
 <div data-widget="quantum-gap-chart"></div>
 
+<div data-widget="quantum-break-simulator"></div>
+
 <details>
 <summary>Full numbers</summary>
 

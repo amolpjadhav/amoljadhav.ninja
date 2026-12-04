@@ -87,6 +87,7 @@ import SubscribeBlock from './SubscribeBlock';
 import QuantumRiskCalculator from './QuantumRiskCalculator';
 import QuantumGapChart from './QuantumGapChart';
 import QuantumBanner from './QuantumBanner';
+import QuantumBreakSimulator from './QuantumBreakSimulator';
 import ShorDemo from './ShorDemo';
 import QubitExplainer from './QubitExplainer';
 
@@ -182,6 +183,7 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'quantum-risk-calculator': QuantumRiskCalculator,
   'quantum-gap-chart': QuantumGapChart,
   'quantum-banner': QuantumBanner,
+  'quantum-break-simulator': QuantumBreakSimulator,
   'shor-demo': ShorDemo,
   'qubit-explainer': QubitExplainer,
 };
