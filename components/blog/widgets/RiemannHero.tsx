@@ -37,10 +37,10 @@ export default function RiemannHero() {
             ))}
           </div>
 
-          <h2 className="mt-4 font-sans text-[28px] md:text-4xl font-extrabold leading-tight text-white/95">
+          <h2 className="mt-3.5 font-sans text-[28px] md:text-[34px] font-extrabold leading-tight text-white/95">
             Do prime numbers follow a secret pattern?
           </h2>
-          <p className="mt-3 text-[17px] leading-relaxed text-white/70 max-w-[60ch]">
+          <p className="mt-2.5 text-[16.5px] leading-relaxed text-white/70 max-w-[60ch]">
             In 1859, Bernhard Riemann guessed that the hidden &ldquo;notes&rdquo; behind the primes all sit on one straight
             line. Nobody has proved it — and whoever does wins a million dollars.
           </p>
@@ -84,7 +84,7 @@ export default function RiemannHero() {
         <figure className="flex flex-col items-center justify-center">
           <svg
             viewBox="0 0 300 260"
-            className="w-full max-w-[320px] h-[220px] lg:h-[235px]"
+            className="w-full max-w-[280px] h-[200px] lg:h-[215px]"
             role="img"
             aria-label="The critical strip: notes could be anywhere between 0 and 1, but every one found sits exactly on the middle line, one half"
           >
