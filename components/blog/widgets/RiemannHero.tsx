@@ -46,7 +46,7 @@ export default function RiemannHero() {
             line. Nobody has proved it — and whoever does wins a million dollars.
           </p>
 
-          <div className="grid gap-3 grid-cols-3 mt-5">
+          <div className="grid gap-3 grid-cols-1 min-[480px]:grid-cols-3 mt-5">
             <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-2.5 text-center">
               <div className="font-sans text-[26px] leading-none font-bold text-white/95 [font-variant-numeric:tabular-nums]">$1M</div>
               <div className="text-[11px] text-white/50 mt-1.5">Clay Millennium Prize</div>
@@ -144,9 +144,9 @@ export default function RiemannHero() {
               <text x={86} y={14} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.55)" fontFamily="monospace">0</text>
               <text x={161} y={14} textAnchor="middle" fontSize={12} fill="#9ec49a" fontFamily="monospace">½ balanced</text>
               <text x={236} y={14} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.55)" fontFamily="monospace">1</text>
-              <text x={86} y={252} fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">← quieter</text>
+              <text x={58} y={252} fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">← quieter</text>
               <text x={161} y={252} textAnchor="middle" fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">volume</text>
-              <text x={236} y={252} textAnchor="end" fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">louder →</text>
+              <text x={264} y={252} textAnchor="end" fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">louder →</text>
               <text x={34} y={128} fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace" transform="rotate(-90 34 128)" textAnchor="middle">pitch ↑</text>
               <text x={161} y={272} textAnchor="middle" fontSize={10.5} fill="#9ec49a" fontFamily="monospace">Riemann&rsquo;s line ↑</text>
             </g>
