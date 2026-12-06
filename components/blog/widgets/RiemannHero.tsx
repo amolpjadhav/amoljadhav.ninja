@@ -16,7 +16,7 @@ export default function RiemannHero() {
   return (
     <section
       aria-label="The Riemann Hypothesis at a glance"
-      className="relative overflow-hidden rounded-[20px] border border-white/10 bg-[#141518] px-5 py-5 md:p-6 mb-8"
+      className="relative overflow-hidden rounded-[20px] border border-white/10 bg-[#141518] px-5 py-4 md:p-5 mb-8"
     >
       <div
         aria-hidden
@@ -46,21 +46,21 @@ export default function RiemannHero() {
           </p>
 
           <div className="grid gap-3 grid-cols-3 mt-5">
-            <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-3.5 text-center">
+            <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-2.5 text-center">
               <div className="font-sans text-[26px] leading-none font-bold text-white/95 [font-variant-numeric:tabular-nums]">$1M</div>
               <div className="text-[11px] text-white/50 mt-1.5">Clay Millennium Prize</div>
             </div>
-            <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-3.5 text-center">
+            <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-2.5 text-center">
               <div className="font-sans text-[26px] leading-none font-bold text-white/95 [font-variant-numeric:tabular-nums]">{yearsUnsolved} years</div>
               <div className="text-[11px] text-white/50 mt-1.5">still unsolved</div>
             </div>
-            <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-3.5 text-center">
+            <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-2.5 text-center">
               <div className="font-sans text-[26px] leading-none font-bold text-white/95 [font-variant-numeric:tabular-nums]">12+ trillion ✓</div>
               <div className="text-[11px] text-white/50 mt-1.5">notes checked, all on the line</div>
             </div>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-4">
             <button
               onClick={() => setShowExact((s) => !s)}
               aria-expanded={showExact}
@@ -118,7 +118,7 @@ export default function RiemannHero() {
             <text x={145} y={252} textAnchor="middle" fontSize={10.5} fill="#9ec49a" fontFamily="monospace">Riemann&rsquo;s line ↑</text>
           </svg>
           <figcaption className="text-xs text-white/45 text-center leading-relaxed max-w-[300px]">
-            Notes could be anywhere in the strip — every one found so far sits exactly in the middle.
+            Every note found so far sits exactly in the middle of the strip.
           </figcaption>
         </figure>
       </div>
