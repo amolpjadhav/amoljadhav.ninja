@@ -55,9 +55,13 @@ function inline(text) {
     .replace(/\[([^\]]+?)\]\(([^)]+?)\)/g, '<a href="$2">$1</a>')
     .replace(/"([^"]*)"/g, '“$1”')
     .replace(/'/g, '’');
-  return out
+  const restored = out
     .replace(/~C([0-9]+)C~/g, (_, i) => `<code>${codes[Number(i)]}</code>`)
     .replace(/~T([0-9]+)T~/g, (_, i) => tags[Number(i)]);
+  // Repair: the curly-quote pass above rewrites the straight quotes
+  // around href attributes it just created. Restore them, or every
+  // link in the published article is malformed (href=“…”).
+  return restored.replace(/href=“([^”]*)”/g, 'href="$1"');
 }
 
 function renderTable(lines) {

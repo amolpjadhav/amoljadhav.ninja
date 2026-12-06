@@ -54,9 +54,13 @@ function inline(text) {
     .replace(/\[([^\]]+?)\]\(([^)]+?)\)/g, '<a href="$2">$1</a>')
     .replace(/"([^"]*)"/g, '“$1”')
     .replace(/'/g, '’');
-  return out
+  const restored = out
     .replace(/~C([0-9]+)C~/g, (_, i) => `<code>${codes[Number(i)]}</code>`)
     .replace(/~T([0-9]+)T~/g, (_, i) => tags[Number(i)]);
+  // Repair: the curly-quote pass above rewrites the straight quotes
+  // around href attributes it just created. Restore them, or every
+  // link in the published article is malformed (href=“…”).
+  return restored.replace(/href=“([^”]*)”/g, 'href="$1"');
 }
 
 function renderTable(lines) {
@@ -131,6 +135,27 @@ async function main() {
   }
   if (!CONTENT.includes('prime-sieve') || !CONTENT.includes('build-primes-music') || !CONTENT.includes('off-the-line')) {
     console.error('Refusing to publish: key content or widgets missing.');
+    process.exit(1);
+  }
+
+  // Build-time internal-link check: every /blog/<slug> and /quiz/<id>
+  // href in the generated HTML must resolve, or the publish refuses.
+  const internalHrefs = [...CONTENT.matchAll(/href="(\/[^"]+)"/g)].map((m) => m[1].split('#')[0].split('?')[0]);
+  const blogHrefs = internalHrefs.filter((h) => h.startsWith('/blog/'));
+  if (blogHrefs.length > 0) {
+    const { data: slugRows } = await supabase.from('blog_posts').select('slug').eq('published', true);
+    const known = new Set((slugRows ?? []).map((r) => `/blog/${r.slug}`));
+    known.add(`/blog/${SLUG}`);
+    const broken = blogHrefs.filter((h) => !known.has(h));
+    if (broken.length > 0) {
+      console.error(`Refusing to publish: broken internal links: ${[...new Set(broken)].join(', ')}`);
+      process.exit(1);
+    }
+  }
+  const QUIZ_IDS = new Set(['primes', 'chess-openings', 'pocket-laws', 'game-theory', 'financial-statements', 'options-basics']);
+  const brokenQuiz = internalHrefs.filter((h) => h.startsWith('/quiz/') && !QUIZ_IDS.has(h.replace('/quiz/', '')));
+  if (brokenQuiz.length > 0) {
+    console.error(`Refusing to publish: broken quiz links: ${brokenQuiz.join(', ')}`);
     process.exit(1);
   }
 

@@ -174,7 +174,7 @@ export function BuildPrimesMusic() {
   return (
     <WidgetShell
       title="Build the primes from music"
-      caption="Each note is one of Riemann's zeros. One note makes a wavy guess; a hundred notes trace the staircase almost exactly. The notes are real published numbers (Odlyzko's table)."
+      caption="Each note is one of Riemann's hidden notes (grown-ups call them zeros). One note makes a wavy guess; a hundred notes trace the staircase almost exactly. The notes are real published numbers (Odlyzko's table)."
     >
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="How many notes (zeros) to add">
         <span className="text-xs font-mono text-white/55 mr-1">Notes:</span>
