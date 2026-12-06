@@ -89,6 +89,7 @@ import QuantumGapChart from './QuantumGapChart';
 import QuantumBanner from './QuantumBanner';
 import QuantumBreakSimulator from './QuantumBreakSimulator';
 import { PrimeSieve, PrimeStaircase, BuildPrimesMusic, OffTheLine } from './RiemannWidgets';
+import RiemannHero from './RiemannHero';
 import MultiplyVsFactor from './MultiplyVsFactor';
 import HowCloseMeter, { HowCloseMeterCompact } from './HowCloseMeter';
 import ShorDemo from './ShorDemo';
@@ -187,6 +188,7 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'quantum-gap-chart': QuantumGapChart,
   'quantum-banner': QuantumBanner,
   'quantum-break-simulator': QuantumBreakSimulator,
+  'riemann-hero': RiemannHero,
   'prime-sieve': PrimeSieve,
   'prime-staircase': PrimeStaircase,
   'build-primes-music': BuildPrimesMusic,

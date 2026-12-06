@@ -98,7 +98,8 @@ function renderDraft() {
         const summary = b.match(/<summary>(.*?)<\/summary>/)?.[1] ?? 'Details';
         const inner = b.replace(/<\/?details>/g, '').replace(/<summary>.*?<\/summary>/, '').trim();
         const paras = inner.split(/\n\s*\n/).filter(Boolean).map((para) => `<p>${inline(para.trim().replace(/\n/g, ' '))}</p>`).join('\n');
-        return `<details><summary>${summary}</summary>\n${paras}\n</details>`;
+        const idAttr = b.match(/<details[^>]*\sid="([^"]+)"/)?.[1];
+        return `<details${idAttr ? ` id="${idAttr}"` : ''}><summary>${summary}</summary>\n${paras}\n</details>`;
       }
       if (/^#{2,3} /.test(b)) return `<h2>${inline(b.replace(/^#{2,3} /, '').trim())}</h2>`;
       const lines = b.split('\n').map((l) => l.trim());
