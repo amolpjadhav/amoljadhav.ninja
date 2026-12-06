@@ -82,6 +82,23 @@ It also matters closer to home: primes are the bricks inside the locks that keep
 
 In 2000, the Clay Mathematics Institute put $1,000,000 on each of seven famous unsolved problems. Only one has ever been solved: the Poincaré problem, by Grigori Perelman — who then turned down the money (and the Fields Medal, math's biggest medal). This one is still on the board, unsolved as of December 2026. ([Clay Mathematics Institute](https://www.claymath.org/millennium-problems/))
 
+<details id="grown-up-corner">
+<summary>Grown-up corner — the real math</summary>
+
+Grown-ups: here's the same story in real math. Kids — skip to the quiz.
+
+The **zeta function** is ζ(s) = 1 + 1/2^s + 1/3^s + 1/4^s + …, first for values of s where the sum settles down. In plain English: it is a machine that adds up a shrinking list of fractions, and primes are hidden inside it. Euler showed it secretly contains the primes: ζ(s) equals the product over all primes p of 1/(1 − p^(−s)) — every prime is a factor, which is why a function about adding can know about multiplication's bricks.
+
+Riemann's leap was **analytic continuation**: the formula above only converges for Re(s) > 1, but the function it defines can be extended — uniquely and smoothly — to every s except s = 1. The extended function has easy zeros at −2, −4, −6, … (the *trivial* zeros) and mysterious ones inside the **critical strip**, 0 < Re(s) < 1. The **critical line** is Re(s) = 1/2, through the strip's middle.
+
+**The Riemann Hypothesis, precisely:** every non-trivial zero of ζ(s) has real part exactly 1/2.
+
+Why it controls the primes: through the explicit formula (Widget C is its Chebyshev ψ form), each zero contributes a wave to the prime-counting error. Zeros on the line keep those waves as small and orderly as possible; equivalently, RH holds if and only if the prime counting error π(x) − Li(x) stays within about √x · log x — the tidiest error the primes could have. In plain English: the guess in the staircase widget is never off by more than about the square root of the number you counted to. A zero off the line would force a proportionally larger error term, which is what Widget D exaggerates.
+
+The banner's picture, in grown-up terms: the left-right position of a zero is its real part, and that sets how fast its wave grows — roughly like x raised to the real part. On the line every wave grows like √x, the smallest possible error. Zeros come in mirror pairs around ½, so leaving the line always makes one of the pair louder.
+
+</details>
+
 ### Sources
 
 - Riemann, B. (1859). "Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse." Monatsberichte der Berliner Akademie, November 1859. The 8-page paper that started it.

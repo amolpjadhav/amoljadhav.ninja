@@ -11,6 +11,7 @@ const DOTS_Y = [26, 48, 70, 92, 114, 136, 158, 180, 202, 224];
 
 export default function RiemannHero() {
   const [showExact, setShowExact] = useState(false);
+  const [offLineHot, setOffLineHot] = useState(false);
   const yearsUnsolved = new Date().getFullYear() - 1859;
 
   return (
@@ -83,42 +84,78 @@ export default function RiemannHero() {
 
         <figure className="flex flex-col items-center justify-center">
           <svg
-            viewBox="0 0 300 260"
-            className="w-full max-w-[280px] h-[200px] lg:h-[215px]"
+            viewBox="0 0 340 286"
+            className="w-full max-w-[320px] h-[215px] lg:h-[235px]"
             role="img"
-            aria-label="The critical strip: notes could be anywhere between 0 and 1, but every one found sits exactly on the middle line, one half"
+            aria-labelledby="strip-title strip-desc"
           >
+            <title id="strip-title">What the line means</title>
+            <desc id="strip-desc">
+              Every note has a pitch (how high it sits) and a volume (how far left or right). On Riemann&apos;s line, every
+              note plays at the same, balanced volume — so the primes spread out as evenly as possible. One note off the
+              line would be turned up louder, and over time it would drown out the rest, making primes clump in strange ways.
+            </desc>
             {/* shaded strip 0..1 */}
-            <rect x={70} y={18} width={150} height={216} fill="rgba(255,255,255,0.055)" />
-            <line x1={70} x2={70} y1={18} y2={234} stroke="rgba(255,255,255,0.35)" strokeDasharray="3 4" />
-            <line x1={220} x2={220} y1={18} y2={234} stroke="rgba(255,255,255,0.35)" strokeDasharray="3 4" />
+            <rect x={86} y={22} width={150} height={212} fill="rgba(255,255,255,0.055)" />
+            <line x1={86} x2={86} y1={22} y2={234} stroke="rgba(255,255,255,0.35)" strokeDasharray="3 4" />
+            <line x1={236} x2={236} y1={22} y2={234} stroke="rgba(255,255,255,0.35)" strokeDasharray="3 4" />
             {/* Riemann's line at 1/2 */}
-            <line x1={145} x2={145} y1={18} y2={234} stroke="#9ec49a" strokeWidth={2.5} />
+            <line x1={161} x2={161} y1={22} y2={234} stroke="#9ec49a" strokeWidth={2.5} />
             {/* notes on the line */}
             {DOTS_Y.map((y, i) => (
               <circle
                 key={y}
-                cx={145}
-                cy={y}
+                cx={161}
+                cy={y + 4}
                 r={4.2}
                 fill="#FF6FB5"
                 className="motion-safe:animate-pulse"
                 style={{ animationDelay: `${i * 0.22}s`, animationDuration: '2.8s' }}
               />
             ))}
-            {/* one faded note off the line */}
-            <circle cx={182} cy={103} r={5} fill="none" stroke="#e5484d" strokeWidth={1.6} opacity={0.75} />
-            <text x={190} y={99} fontSize={13} fill="#e5484d" fontFamily="monospace">?</text>
-            <text x={196} y={118} fontSize={9.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">one off would</text>
-            <text x={196} y={130} fontSize={9.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">break the pattern</text>
-            {/* axis labels */}
-            <text x={70} y={12} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.55)" fontFamily="monospace">0</text>
-            <text x={145} y={12} textAnchor="middle" fontSize={12} fill="#9ec49a" fontFamily="monospace">½</text>
-            <text x={220} y={12} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.55)" fontFamily="monospace">1</text>
-            <text x={145} y={252} textAnchor="middle" fontSize={10.5} fill="#9ec49a" fontFamily="monospace">Riemann&rsquo;s line ↑</text>
+            {/* one faded note off the line; hover/tap makes its wave grow taller */}
+            <g
+              onPointerEnter={() => setOffLineHot(true)}
+              onPointerLeave={() => setOffLineHot(false)}
+              onClick={() => setOffLineHot((v) => !v)}
+              style={{ cursor: 'pointer' }}
+            >
+              <circle cx={198} cy={107} r={10} fill="transparent" />
+              <circle cx={198} cy={107} r={5} fill="none" stroke="#e5484d" strokeWidth={1.6} opacity={0.8} />
+              <text x={207} y={103} fontSize={13} fill="#e5484d" fontFamily="monospace" aria-hidden="true">?</text>
+              {offLineHot && (
+                <path
+                  d="M186,196 q4,-26 8,0 q4,-52 8,0 q4,-26 8,0"
+                  fill="none"
+                  stroke="#e5484d"
+                  strokeWidth={1.8}
+                  transform="translate(-12,-84)"
+                  aria-hidden="true"
+                />
+              )}
+            </g>
+            <text x={244} y={100} fontSize={10} fill="#e5484d" fontFamily="monospace" aria-hidden="true">
+              <tspan x={244} dy={0}>Too loud —</tspan>
+              <tspan x={244} dy={12}>would mess up</tspan>
+              <tspan x={244} dy={12}>the primes</tspan>
+            </text>
+            {/* axis labels (decorative; the desc above carries the meaning) */}
+            <g aria-hidden="true">
+              <text x={86} y={14} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.55)" fontFamily="monospace">0</text>
+              <text x={161} y={14} textAnchor="middle" fontSize={12} fill="#9ec49a" fontFamily="monospace">½ balanced</text>
+              <text x={236} y={14} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.55)" fontFamily="monospace">1</text>
+              <text x={86} y={252} fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">← quieter</text>
+              <text x={161} y={252} textAnchor="middle" fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">volume</text>
+              <text x={236} y={252} textAnchor="end" fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace">louder →</text>
+              <text x={34} y={128} fontSize={10.5} fill="rgba(255,255,255,0.55)" fontFamily="monospace" transform="rotate(-90 34 128)" textAnchor="middle">pitch ↑</text>
+              <text x={161} y={272} textAnchor="middle" fontSize={10.5} fill="#9ec49a" fontFamily="monospace">Riemann&rsquo;s line ↑</text>
+            </g>
           </svg>
-          <figcaption className="text-xs text-white/45 text-center leading-relaxed max-w-[300px]">
-            Every note found so far sits exactly in the middle of the strip.
+          <figcaption className="text-[16px] text-white/65 text-left leading-relaxed max-w-[340px] mt-1">
+            <strong className="text-white/90">What does the line mean?</strong> Every note has a pitch (how high it sits)
+            and a volume (how far left or right). On Riemann&rsquo;s line, every note plays at the same, balanced volume —
+            so the primes spread out as evenly as possible. One note off the line would be turned up louder, and over time
+            it would drown out the rest, making primes clump in strange ways.
           </figcaption>
         </figure>
       </div>
