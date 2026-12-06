@@ -105,6 +105,15 @@ export async function generateMetadata({
     },
   };
 
+  // This post was retitled for readability ("The Locks That Protect the
+  // Internet…"); keep the original title as the social title, which is
+  // how it first spread and how existing shares read.
+  if (slug === 'post-quantum-era-explained' && fallback.openGraph && fallback.twitter) {
+    const OG_TITLE = "The Post-Quantum Era: What It Would Really Take to Break Today's Encryption";
+    fallback.openGraph = { ...fallback.openGraph, title: OG_TITLE };
+    fallback.twitter = { ...fallback.twitter, title: OG_TITLE };
+  }
+
   // The championship tracker gets its live score card (see
   // app/api/og/wcc). X caches card images per URL, so the image URL carries
   // the games-played count: each new game mints a fresh card URL instead of

@@ -30,7 +30,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const TITLE = "The Post-Quantum Era: What It Would Really Take to Break Today's Encryption";
+const TITLE = "The Locks That Protect the Internet — and the Quantum Key That Could Open Them";
 const SLUG = 'post-quantum-era-explained';
 const CATEGORY = 'AI';
 const READ_TIME = 8;

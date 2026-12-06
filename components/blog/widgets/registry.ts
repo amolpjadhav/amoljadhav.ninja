@@ -88,6 +88,8 @@ import QuantumRiskCalculator from './QuantumRiskCalculator';
 import QuantumGapChart from './QuantumGapChart';
 import QuantumBanner from './QuantumBanner';
 import QuantumBreakSimulator from './QuantumBreakSimulator';
+import MultiplyVsFactor from './MultiplyVsFactor';
+import HowCloseMeter, { HowCloseMeterCompact } from './HowCloseMeter';
 import ShorDemo from './ShorDemo';
 import QubitExplainer from './QubitExplainer';
 
@@ -184,6 +186,9 @@ export const WIDGET_REGISTRY: Record<string, ComponentType> = {
   'quantum-gap-chart': QuantumGapChart,
   'quantum-banner': QuantumBanner,
   'quantum-break-simulator': QuantumBreakSimulator,
+  'multiply-vs-factor': MultiplyVsFactor,
+  'how-close-meter': HowCloseMeter,
+  'how-close-meter-compact': HowCloseMeterCompact,
   'shor-demo': ShorDemo,
   'qubit-explainer': QubitExplainer,
 };

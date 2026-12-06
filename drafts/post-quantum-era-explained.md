@@ -1,4 +1,4 @@
-# The Post-Quantum Era: What It Would Really Take to Break Today's Encryption
+# The Locks That Protect the Internet — and the Quantum Key That Could Open Them
 
 Category: AI
 
@@ -6,34 +6,37 @@ Category: AI
 
 <div data-widget="quantum-banner"></div>
 
-### What is a lock?
+Eight of the biggest tech companies on Earth just told everyone to switch to new encryption "as soon as possible" ([CNBC](https://www.cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html)). Governments are moving too. Here is what that actually means, in plain words — starting with the padlock in your browser.
 
-Two kinds of lock protect almost everything online:
+This week, in short:
 
-- **Shared-key (AES):** you and a friend hold the same key. It scrambles the actual data, fast.
-- **Public-key (RSA, ECC):** anyone can snap the padlock shut, but only you can open it. It delivers the AES key to a stranger safely, and proves who sent a message (a signature).
+- **Nov 30–Dec 1:** Anthropic said an unreleased Claude model found a theoretical shortcut in the math behind the *new* locks. It works only at key sizes nobody uses, and Anthropic calls it not a practical threat. ([MIT Technology Review](https://www.technologyreview.com/2026/12/01/1150237/))
+- **Dec 2:** US security agencies (the NSA, CISA, and the White House's ONCD) told government networks to switch locks now, while calling the risk "not an immediate and widespread threat." ([The Record](https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance))
+- **Dec 3:** Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle backed faster switching together.
 
-<svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How one HTTPS visit works in three steps" style="width:100%;height:auto;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.12);border-radius:8px">
-  <rect x="10" y="30" width="180" height="60" rx="8" fill="none" stroke="#5b9bf5" stroke-width="1.5"/>
-  <text x="100" y="55" text-anchor="middle" fill="#f5f2ea" font-size="13" font-family="monospace">1 · Agree a key</text>
-  <text x="100" y="75" text-anchor="middle" fill="#9aa0a3" font-size="11" font-family="monospace">ECC today · ML-KEM newer</text>
-  <text x="205" y="65" fill="#e5c07b" font-size="16">→</text>
-  <rect x="230" y="30" width="180" height="60" rx="8" fill="none" stroke="#9ec49a" stroke-width="1.5"/>
-  <text x="320" y="55" text-anchor="middle" fill="#f5f2ea" font-size="13" font-family="monospace">2 · AES scrambles</text>
-  <text x="320" y="75" text-anchor="middle" fill="#9aa0a3" font-size="11" font-family="monospace">everything after that</text>
-  <text x="425" y="65" fill="#e5c07b" font-size="16">→</text>
-  <rect x="450" y="30" width="180" height="60" rx="8" fill="none" stroke="#e5c07b" stroke-width="1.5"/>
-  <text x="540" y="55" text-anchor="middle" fill="#f5f2ea" font-size="13" font-family="monospace">3 · Signatures</text>
-  <text x="540" y="75" text-anchor="middle" fill="#9aa0a3" font-size="11" font-family="monospace">prove the site is real</text>
-</svg>
+> **TL;DR** — Today: your data is fine. Tomorrow: some data copied today could be opened. The fix: new locks already exist and are rolling out.
 
-Break step 1 later, and you get the AES key it delivered. Then step 2 opens too. That is why attackers aim at step 1.
+### The lock map
+
+Every term in this article, in one picture language:
+
+| Term | Picture | What it means |
+|---|---|---|
+| AES | A combination lock | One shared key scrambles the actual data. Fast. |
+| RSA, ECC | A mailbox | Anyone can drop a letter in; only the owner opens it. Delivers keys and proves who sent what. |
+| Shor | A master key | A quantum method that opens mailboxes (RSA, ECC) — only mailboxes. |
+| Grover | A faster lock-picker | Speeds up guessing a combination, so we use a longer one (AES-256). |
+| ML-KEM, ML-DSA | New mailboxes, different puzzle | The replacement locks, built to resist the master key. |
+| Harvest now, decrypt later | A thief photographing mailboxes | Copy the locked mail today, open the photos when the master key exists. |
+| Physical vs logical qubits | ~1,000 shaky key cuts for one clean tooth | Many noisy units, grouped and checked, make one reliable unit. |
 
 ### Lock #1: RSA
 
 Multiplying is easy: 7 × 13 = 91. Going backward is hard: given 91, find the two numbers. At 91 you can guess. At 617 digits, guessing is hopeless.
 
-RSA is that trick, used as a lock. The world record for undoing it is a 250-digit number, broken in 2020 with about 2,700 core-years (one processor running one year, times 2,700). Your bank's version, RSA-2048, has 617 digits. The math for how fast the difficulty grows says it would take about 630,000 years even with a billion processors. Our calculation, from that record:
+<div data-widget="multiply-vs-factor"></div>
+
+RSA (named for Rivest, Shamir, and Adleman) is that trick used as the mailbox lock. The world record for undoing it is a 250-digit number, broken in 2020 with about 2,700 core-years (one processor running one year, times 2,700). Your bank's version, RSA-2048, has 617 digits. The math for how fast the difficulty grows says it would take about 630,000 years even with a billion processors. Our calculation, from that record:
 
 <details>
 <summary>Show the math</summary>
@@ -44,26 +47,28 @@ The factoring method is called the number field sieve. Its cost grows as L = exp
 
 ### Lock #2: ECC
 
-ECC is the same idea with a different puzzle: instead of factoring, you must undo a walk along a twisted curve (the technical name is the elliptic-curve discrete log problem).
+ECC (elliptic-curve cryptography) is the same mailbox idea with a different puzzle: instead of factoring, you must undo a walk along a twisted curve (the technical name is the elliptic-curve discrete log problem).
 
 Most websites and Bitcoin use it because its keys are short. For normal computers it is even harder than RSA: undoing it takes about 700× the age of the universe. For normal computers, this lock simply holds.
 
-### What a quantum computer does differently
+### The master key (quantum)
 
-A quantum computer stores information in qubits, which can be set up so wrong answers cancel each other out and the right pattern stands out. That works for a few special puzzles — including the two locks above.
+A quantum computer stores information in <abbr title="Qubit: the basic unit of a quantum computer — like a bit, but able to hold a mix of answers until you look">qubits</abbr>, which can be set up so wrong answers cancel each other out and the right pattern stands out. That works for a few special puzzles — including both mailboxes above.
 
 - **Physical qubits** are the raw hardware units. They are noisy and forget quickly.
-- **Error-corrected (logical) qubits** are reliable ones, made by grouping many physical qubits so they correct each other's mistakes.
-
-<div data-widget="qubit-explainer"></div>
+- **Error-corrected (<abbr title="Logical qubit: a reliable qubit built from many physical qubits that keep correcting each other's mistakes">logical</abbr>) qubits** are reliable ones, made by grouping many physical qubits so they correct each other's mistakes.
 
 In 1994, Peter Shor showed that such a machine can find a hidden repeating pattern in a giant number very fast — and that pattern is the skeleton key for both RSA and ECC. Try the small version yourself:
 
 <div data-widget="shor-demo"></div>
 
+<div data-widget="qubit-explainer"></div>
+
 ### How far along are we?
 
 Breaking the locks above needs machines far bigger than any that exist. In 2019, the best published estimate said about 20 million physical qubits for RSA. By 2026, better math cut the Bitcoin lock's requirement to under 500,000. The biggest machine shown so far has about 2,310 physical qubits, and only 8 error-corrected ones working at once.
+
+<div data-widget="how-close-meter"></div>
 
 <div data-widget="quantum-gap-chart"></div>
 
@@ -90,21 +95,11 @@ Sources for the ML-KEM row: FIPS 203 standardizes ML-KEM; the ~2^182 classical /
 
 </details>
 
-### The other way in: a math shortcut
-
-You do not need a bigger machine if you find a faster method. That is what made this week's news:
-
-- **Nov 30–Dec 1:** Anthropic said an unreleased Claude model found a theoretical quantum attack on the lattice math behind the new locks, ML-KEM and ML-DSA. It only beats older methods at key sizes far larger than any in use, and Anthropic calls it not a practical threat. ([CNBC](https://www.cnbc.com/2026/12/01/anthropic-ai-math-security-shortcut.html), [MIT Technology Review](https://www.technologyreview.com/2026/12/01/1150237/))
-- **Dec 2:** The NSA, CISA, and the White House's ONCD said AI companies had shared discoveries affecting some cryptography in use, called it "not an immediate and widespread threat," and told government networks to switch locks now. ([The Record](https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance))
-- **Dec 3:** Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle backed faster switching in a joint statement. ([CNBC](https://www.cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html))
-
-The key point: this path needs no new machine at all. It is also, today, only a path on paper.
-
 ### The new locks, and why AES is fine
 
-The replacement locks (ML-KEM for secrecy, ML-DSA for signatures, US standards since 2024) are built on lattice math — hiding information inside a grid with thousands of dimensions — chosen because no known quantum method, Shor's included, picks them.
+The replacement mailboxes are **ML-KEM** (for secrecy) and **ML-DSA** (for signatures) — standards from <abbr title="NIST: the US National Institute of Standards and Technology, which sets the country's encryption standards">NIST</abbr> (the US standards body) since 2024. ML-KEM stands for Module-Lattice Key Encapsulation: it hides the key inside a <abbr title="Lattice: a regular grid of points in many dimensions; the new locks hide secrets in its structure">lattice</abbr>, a grid with thousands of dimensions. No known quantum method — <abbr title="Shor's algorithm: the 1994 quantum method that finds hidden repeating patterns, unlocking factoring and elliptic-curve puzzles">Shor's</abbr> included — picks them.
 
-AES needs no replacement. A quantum computer's best known trick against it (called Grover's algorithm) cuts the tries from 2^256 to 2^128 for AES-256. At a billion tries per second that is about 10^22 years. The lock on your actual data was never the weak point; the key delivery in step 1 was. Use AES-256 and that part of the story ends.
+AES needs no replacement. A quantum computer's best known trick against it (<abbr title="Grover's algorithm: a quantum search that tries keys with a square-root speedup">Grover's</abbr> algorithm) turns 2^256 tries into 2^128. At a billion tries per second that is about 10^22 years. The combination lock was never the weak point; the mailbox that delivers its key was. Use AES-256 and that part of the story ends.
 
 ### Why switch now: copy now, unlock later
 
@@ -114,17 +109,24 @@ Medical records make it concrete: they must stay private about 25 years, switchi
 
 <div data-widget="quantum-risk-calculator"></div>
 
-### Bitcoin
-
-- The risk sits with coins whose public key is already visible: very old coins, and addresses reused after spending. Fresh addresses keep the key hidden until you spend.
-- Bitcoin can switch to post-quantum signatures, but changing its rules needs community agreement, so it will be slow.
-- Solana's developers set March 31, 2027 as their target for post-quantum asset protection ([Solana Foundation](https://solana.com/news/solana-is-going-post-quantum)).
-
 ### What to do
 
-- Keep software updated: browsers and messengers are already rolling in the new locks.
-- Use AES-256 for secrets you encrypt yourself.
-- If a secret must stay secret for decades, start its switch now — not when a machine appears.
+**Everyone**
+
+- Keep software updated: browsers and messengers are already rolling in the new mailboxes.
+- For secrets you encrypt yourself, use AES-256.
+
+**Developers**
+
+- Use your platform's post-quantum key exchange where it is offered (most TLS libraries ship it now); do not invent your own.
+- Keep an inventory of where RSA and ECC live in your systems — you cannot switch what you cannot find.
+
+**Companies**
+
+- Rank secrets by how long they must stay secret; migrate the longest-lived first (health, legal, state, archives).
+- Ask vendors for their post-quantum roadmap in writing; put it in renewal contracts.
+
+> **Side story: Bitcoin.** The risk sits with coins whose public key is already visible: very old coins, and addresses reused after spending. Fresh addresses keep the key hidden until you spend. Bitcoin can switch to post-quantum signatures, but changing its rules needs community agreement, so it will be slow. Solana's developers set March 31, 2027 as their target for post-quantum asset protection ([Solana Foundation](https://solana.com/news/solana-is-going-post-quantum)).
 
 ### What we don't know
 
@@ -135,6 +137,8 @@ Medical records make it concrete: they must stay private about 25 years, switchi
 ### My take
 
 The danger is real but distant, and it is shrinking from both sides at once, which is exactly why the switch has started now rather than later. Keep your software current, save the panic for things that can hurt you this year, and watch the error-corrected qubit count — that single number tells you how much time is left.
+
+<div data-widget="how-close-meter-compact"></div>
 
 ### Sources
 
