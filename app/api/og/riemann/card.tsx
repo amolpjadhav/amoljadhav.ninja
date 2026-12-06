@@ -36,8 +36,8 @@ export function buildRiemannOgImage() {
 
           <div style={{ display: 'flex', fontSize: 21, color: INK, marginTop: 30 }}>
             <span style={{ color: PINK, fontWeight: 700 }}>$1M prize</span>
-            <span style={{ color: MUTED }}> · {yearsUnsolved} years unsolved · </span>
-            <span style={{ color: PINK, fontWeight: 700 }}>12+ trillion checked ✓</span>
+            <span style={{ color: MUTED, marginLeft: 8, marginRight: 8 }}>· {yearsUnsolved} years unsolved ·</span>
+            <span style={{ color: PINK, fontWeight: 700 }}>12+ trillion checked, all on the line</span>
           </div>
           <div style={{ display: 'flex', fontSize: 19, color: MUTED, marginTop: 26 }}>
             The Riemann Hypothesis, explained · amoljadhav.ai
