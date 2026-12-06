@@ -4,14 +4,6 @@ Category: Curiosity
 
 ---
 
-**There is a math question nobody has answered since 1859 — more than 165 years.**
-
-There is a $1,000,000 prize for whoever answers it.
-
-And here is the strange part: it is about the simplest numbers of all. The counting numbers' building blocks — primes.
-
-<div data-widget="riemann-hero"></div>
-
 > **TL;DR** — Primes are the building blocks of numbers. They seem to appear randomly. Riemann found hidden "notes" behind them — and guessed they all line up perfectly. Nobody has proved it yet.
 
 ### What is a prime?

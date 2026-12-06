@@ -37,6 +37,7 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import TableOfContents from '@/components/blog/TableOfContents';
 import SubscribeForm from '@/components/blog/SubscribeForm';
 import AuthorBox from '@/components/blog/AuthorBox';
+import RiemannHero from '@/components/blog/widgets/RiemannHero';
 import { parseShareToken } from '@/lib/share';
 import { buildLiveShareParams, parseLiveShareParams } from '@/lib/chess/live-share';
 
@@ -467,6 +468,8 @@ export default async function BlogPostPage({
               </div>
             )}
           </div>
+
+          {post.slug === 'the-riemann-hypothesis-explained-like-youre-10' && <RiemannHero />}
 
           {!isTickerPage && !isWcc && <TableOfContents headings={headings} accent={categoryColor(post.category)} />}
 
