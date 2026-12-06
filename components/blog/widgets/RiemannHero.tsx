@@ -152,7 +152,7 @@ export default function RiemannHero() {
             </g>
           </svg>
           <figcaption className="text-[16px] text-white/65 text-left leading-relaxed max-w-[340px] mt-1">
-            <strong className="text-white/90">What does the line mean?</strong> Every note has a pitch (how high it sits)
+            <strong className="text-white/90">What does the line mean?</strong>{' '}Every note has a pitch (how high it sits)
             and a volume (how far left or right). On Riemann&rsquo;s line, every note plays at the same, balanced volume —
             so the primes spread out as evenly as possible. One note off the line would be turned up louder, and over time
             it would drown out the rest, making primes clump in strange ways.
