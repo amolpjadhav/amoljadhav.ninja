@@ -16,7 +16,7 @@ export default function RiemannHero() {
   return (
     <section
       aria-label="The Riemann Hypothesis at a glance"
-      className="relative overflow-hidden rounded-[20px] border border-white/10 bg-[#141518] px-5 py-6 md:p-8 mb-8"
+      className="relative overflow-hidden rounded-[20px] border border-white/10 bg-[#141518] px-5 py-5 md:p-6 mb-8"
     >
       <div
         aria-hidden
@@ -24,7 +24,7 @@ export default function RiemannHero() {
         style={{ background: 'radial-gradient(circle, rgba(255,111,181,0.12) 0%, rgba(255,111,181,0) 70%)' }}
       />
 
-      <div className="relative grid gap-6 lg:grid-cols-[58%_42%]">
+      <div className="relative grid gap-5 lg:grid-cols-[58%_42%]">
         <div>
           <div className="flex flex-wrap gap-1.5">
             {['Unsolved since 1859', '$1,000,000 prize'].map((chip) => (
@@ -45,7 +45,7 @@ export default function RiemannHero() {
             line. Nobody has proved it — and whoever does wins a million dollars.
           </p>
 
-          <div className="grid gap-3 grid-cols-3 mt-6">
+          <div className="grid gap-3 grid-cols-3 mt-5">
             <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-3.5 text-center">
               <div className="font-sans text-[26px] leading-none font-bold text-white/95 [font-variant-numeric:tabular-nums]">$1M</div>
               <div className="text-[11px] text-white/50 mt-1.5">Clay Millennium Prize</div>
@@ -84,7 +84,7 @@ export default function RiemannHero() {
         <figure className="flex flex-col items-center justify-center">
           <svg
             viewBox="0 0 300 260"
-            className="w-full max-w-[340px] h-[220px] lg:h-[300px]"
+            className="w-full max-w-[320px] h-[220px] lg:h-[235px]"
             role="img"
             aria-label="The critical strip: notes could be anywhere between 0 and 1, but every one found sits exactly on the middle line, one half"
           >
