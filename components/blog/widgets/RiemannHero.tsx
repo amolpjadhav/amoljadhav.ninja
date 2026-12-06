@@ -41,10 +41,13 @@ export default function RiemannHero() {
           <h2 className="mt-3.5 font-sans text-[28px] md:text-[34px] font-extrabold leading-tight text-white/95">
             Do prime numbers follow a secret pattern?
           </h2>
-          <p className="mt-2.5 text-[16.5px] leading-relaxed text-white/70 max-w-[60ch]">
-            In 1859, Bernhard Riemann guessed that the hidden &ldquo;notes&rdquo; behind the primes all sit on one straight
-            line. Nobody has proved it — and whoever does wins a million dollars.
-          </p>
+          <blockquote className="mt-3 border-l-2 border-[#FF6FB5]/60 pl-4 max-w-[60ch]">
+            <p className="font-serif italic text-[17px] leading-relaxed text-white/85">
+              What if the random-looking prime numbers were secretly a song? Riemann found the notes, and noticed
+              something strange: every one he checked sat on the same line. Is that true for all of them? That&rsquo;s
+              the million-dollar question.
+            </p>
+          </blockquote>
 
           <div className="grid gap-3 grid-cols-1 min-[480px]:grid-cols-3 mt-5">
             <div className="rounded-lg bg-black/30 border border-white/[0.07] px-3 py-2.5 text-center">
