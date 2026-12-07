@@ -18,9 +18,15 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 ---
 
+### Game 11 — Gukesh breaks through (68 moves, 0-1)
+
+<div data-widget="wcc-2026" data-game="11" id="game-11" data-show-eval="true" style="scroll-margin-top:128px"></div>
+
+---
+
 ### Game 10 — Another White game spent (43 moves, draw)
 
-<div data-widget="wcc-2026" data-game="10" id="game-10" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<div data-widget="wcc-2026" data-game="10" id="game-10" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 
 ---
 
@@ -116,7 +122,7 @@ Take the quiz: this article has a 6-question quiz (the “Take the quiz” butto
 
 New here? The moves are written in algebraic notation — `e4`, `Nf3`, `O-O`. If that looks like code, it is, and it takes ten minutes to learn: start with [Chess Notation Trainer](/blog/chess-notation), then come back and read these games fluently. For the openings appearing in this match, see [The Italian Game](/blog/italian-game) and [The French Defence](/blog/french-defense).
 
-This page is updated after every game — bookmark it and check back after each round. Next up: Game 11 on Monday 7 December — Sindarov with White, four games left, and the challenger needing just 1½ points to take the title.
+This page is updated after every game — bookmark it and check back after each round. Next up: Game 12 on Tuesday 8 December — Gukesh with White, on Sindarov's 21st birthday, and a win here ties the match at 6–6.
 
 ### Sources
 
