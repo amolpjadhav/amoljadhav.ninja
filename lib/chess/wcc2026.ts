@@ -287,9 +287,55 @@ export const WCC_GAMES: WccGame[] = [
     },
     moves: ["Nf3","d5","g3","Nf6","Bg2","c6","d3","Bf5","O-O","Nbd7","Nc3","h6","Qe1","e5","e4","dxe4","Nxe4","Nxe4","dxe4","Be6","b3","g5","Qc3","f6","Be3","Bd6","Ne1","h5","h3","Bc7","Nd3","Bb6","b4","Bxe3","fxe3","Qe7","a4","O-O","a5","Rac8","Rfd1","Rc7","Nc5","Nxc5","bxc5","Rd8","Rd3","Rcd7","Rad1","Kf8","Kh2","Kg7","Qb4","Rxd3","cxd3","Qc7","Rd2","Rd7","Kg1","Rf7","Qc3","b6","d4","bxc5","d5","cxd5","exd5","Bd7","d6","Qc8","Bd5","Be6","Qc4","Bxd5","Qxd5","Rd7","g4","hxg4","hxg4","c4","Rh2","Qb7","Qxb7","Rxb7","Rc2","Kf7","Rxc4","Ke6","Rc6","Rd7","Kf2","Rxd6","Rc5","Rd5","Rc6+","Rd6","Rc5","e4","Ke2","a6","Ke1","Rd5","Rc6+","Rd6","Rc5","Kd7","Rc4","Rd5","Rxe4","Rxa5","Rd4+","Kc6","e4","Ra2","Kf1","a5","Rc4+","Kd6","Rd4+","Kc6","Rc4+","Kd6","Rd4+","Ke5","Rd5+","Kxe4","Rf5","a4","Rxf6","a3","Ra6","Kf3","Kg1","Kxg4","Ra5","Kf4"],
   },
-  { n: 12, date: 'Tue 8 Dec', dateISO: '2026-12-08', white: 'Gukesh', black: 'Sindarov', result: null, eco: '', opening: 'To be played', summary: 'Tuesday 8 December, Gukesh with White — on Sindarov’s 21st birthday. At 6–5 the champion needs 2½ points from the last three games; a win here ties the match.', keyMoments: {}, moves: [] },
-  { n: 13, date: 'Thu 10 Dec', dateISO: '2026-12-10', white: 'Sindarov', black: 'Gukesh', result: null, eco: '', opening: 'To be played', summary: 'Sindarov’s final White game. If scores are level, a draw here hands Gukesh the last-move advantage in Game 14.', keyMoments: {}, moves: [] },
-  { n: 14, date: 'Fri 11 Dec', dateISO: '2026-12-11', white: 'Gukesh', black: 'Sindarov', result: null, eco: '', opening: 'To be played', summary: 'The last classical game. If it ends 7–7, the title is decided in rapid tiebreaks on 12 December — four games at 15+10, then blitz and Armageddon if needed.', keyMoments: {}, moves: [] },
+  {
+    n: 12,
+    date: 'Tue 8 Dec',
+    dateISO: '2026-12-08',
+    white: 'Gukesh',
+    black: 'Sindarov',
+    result: '0-1',
+    finalFen: '1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPB1P2/P1K1qBQ1/7R w - - 2 34',
+    eco: 'C42',
+    opening: 'Petrov’s Defence — Nimzovich Attack',
+    summary:
+      'The birthday win that broke the champion. A day after his first loss of the match, Sindarov — 21 today — repeated his Game 10 Petrov, deviated first with the offbeat 6...Nc6, and let Gukesh come at him: queenside castling from both, h4 and g4 hurled at the black king. Gukesh kept forcing, Sindarov kept improving, and the momentum had already turned when the champion’s king started walking the wrong way — 25.Kc1, then 26.Kd2, out into the centre while Black’s rooks doubled on the e-file and the bishops took aim. The end was beautiful: after 33.Bf2 Sindarov played 33...Qe2+!, a queen sacrifice Gukesh could not accept and could not ignore, and the champion resigned on the spot. What Game 11 promised, Game 12 took away: Sindarov leads 7–5 and needs half a point from the last two games to take the title; Gukesh must win both.',
+    keyMoments: {
+      12: '6...Nc6 — Sindarov’s surprise. The offbeat knight move transposes back into the Game 10 structure, but on his terms.',
+      26: '13...O-O-O — both kings end up on the queenside. Gukesh hurled h4 and g4 at Black anyway, playing for the win he needed.',
+      49: '25.Kc1?! The king starts walking — away from its own pawn cover, towards the centre and Black’s rooks.',
+      51: '26.Kd2?? One step too far. The king is out in the open, and Sindarov’s pieces converge on it from every side.',
+      54: '27...Bf4+ — the bishop lands with check and the white king is driven back to c2, into the e-file rooks’ range.',
+      66: '33...Qe2+! The queen sacrifice. Gukesh resigns at once — Sindarov wins on his 21st birthday and leads 7–5.',
+    },
+    moves: ["e4","e5","Nf3","Nf6","Nxe5","d6","Nf3","Nxe4","Nc3","Nxc3","dxc3","Nc6","Be3","Bf5","Qd5","Qd7","O-O-O","Be7","h4","a6","Kb1","h6","Re1","Be6","Qd2","O-O-O","Nd4","Nxd4","Bxd4","Rhg8","c4","h5","b3","g6","f3","Rde8","Qf2","Kb8","Be2","Qd8","g4","Bf6","Bd3","Bd7","Reg1","Bc6","Rh3","Qe7","Kc1","Qe6","Kd2","Be5","c3","Bf4+","Kc2","Re7","Rhh1","Rge8","gxh5","gxh5","Rg7","Bd7","Qg2","c5","Bf2","Qe2+"],
+  },
+  {
+    n: 13,
+    date: 'Thu 10 Dec',
+    dateISO: '2026-12-10',
+    white: 'Sindarov',
+    black: 'Gukesh',
+    result: '1/2-1/2',
+    finalFen: '8/6k1/8/4b3/P3QPPp/1P5q/5K2/8 b - - 6 69',
+    eco: 'B22',
+    opening: 'Sicilian Defence — Alapin Variation',
+    summary:
+      'The draw that made a champion. Needing only half a point, Sindarov chose the quiet Alapin (2.c3) against Gukesh’s Sicilian — and still had to survive the most dangerous game of his life. Gukesh, who had to win with Black to keep the match alive, played on everything: he took the e5-pawn with 43...Qxe5, marched his d-pawn d4–d3–d2 and queened it on move 54 (54...d1=Q) — and watched it vanish at once, 55.Nxg5+ hxg5 56.Qxd1. What was left was a queen ending in which Sindarov was a bishop down and had to check his way home: 59.h4 opened the diagonal, the white queen gave check after check, and when Gukesh’s own checking cycle (…Qh3+, …Qg3+) could go no further the draw was agreed after 69.Kf2. Final score 7½–5½ with a game to spare: Javokhir Sindarov, 21 years old, is the new world chess champion, and Gukesh’s reign is over.',
+    keyMoments: {
+      3: '2.c3 — the Alapin. Needing only a draw for the title, Sindarov picks the quietest respectable fight against the Sicilian.',
+      17: '9.Bxc6+ — White doubles Black’s c-pawns and settles in. The structure fight Gukesh must win at all costs begins.',
+      84: '42...Qc3 — the black queen arrives and the e5-pawn is the target. Gukesh is pressing with everything he has.',
+      86: '43...Qxe5 — the pawn falls. Black’s d-pawn now has a clear run, and the title hangs on whether it queens.',
+      89: '45.Qd7! The queen protects the knight on d6 and eyes f7 — the cool defensive move that keeps White coordinated.',
+      108: '54...d1=Q — the pawn queens! For one move Gukesh has a second queen and the game, and the match, are alive.',
+      109: '55.Nxg5+! Gone at once. The knight gives itself up with check and the new queen cannot be kept.',
+      111: '56.Qxd1 — White takes the promoted queen and the ending is queen against queen and bishop: holdable, with checks.',
+      117: '59.h4! The break that gives White his own checks. From here Sindarov checks his way to safety.',
+      137: '69.Kf2 — draw agreed. The checking cycle is exhausted, the half point is Sindarov’s, and so is the title: 7½–5½.',
+    },
+    moves: ["e4","c5","c3","Nf6","e5","Nd5","Nf3","Nc6","d4","d6","Bc4","Nb6","Bb5","cxd4","cxd4","a6","Bxc6+","bxc6","O-O","Bg4","h3","Bh5","Nc3","e6","Ne4","d5","Ng3","Bg6","Bg5","Qd7","Rc1","h6","Be3","Nc4","Qe2","Be7","b3","Nxe3","Qxe3","O-O","Ne2","Rfc8","Nf4","Bh7","Nd3","Bxd3","Qxd3","c5","dxc5","Bxc5","Rc2","Ba3","Rxc8+","Qxc8","g4","g6","Re1","a5","Kg2","Bf8","Re2","Ra7","Rc2","Rc7","Rxc7","Qxc7","Qb5","Bb4","Qe2","Kg7","Nd4","g5","Nb5","Qc6","a4","Kg8","Qf3","Bf8","Qe3","Bg7","Nd6","Qc7","Qe2","Qc3","Qb5","Qxe5","Qe8+","Kh7","Qd7","d4","Nxf7","Qe4+","Kg1","d3","Nd8","Qe1+","Kg2","d2","Nxe6","Qe4+","Kh2","Qe5+","Kg2","Qe4+","Kh2","Qe5+","Kg2","d1=Q","Nxg5+","hxg5","Qxd1","Qe4+","f3","Qd4","Qc2+","Kh6","h4","gxh4","Qc1+","Kh7","Qg5","Bf6","Qxa5","Be5","Qe1","Qb2+","Kf1","Qh2","Qe4+","Kg7","f4","Qh3+","Kf2","Qg3+","Kf1","Qh3+","Kf2"],
+  },
+  { n: 14, date: 'Fri 11 Dec', dateISO: '2026-12-11', white: 'Gukesh', black: 'Sindarov', result: null, eco: '', opening: 'Not played', summary: 'Not played. Sindarov clinched the title 7½–5½ in Game 13, so the last classical game was not needed — and neither were the rapid tiebreaks scheduled for 12 December.', keyMoments: {}, moves: [] },
 ];
 
 export function playedGames(games: WccGame[] = WCC_GAMES): WccGame[] {
@@ -313,6 +359,24 @@ export function matchScore(games: WccGame[] = WCC_GAMES): { gukesh: number; sind
     }
   }
   return { gukesh, sindarov };
+}
+
+/** The world champion once the match is decided (7½ points, or the leader after 14 games), else null. */
+export function matchWinner(games: WccGame[] = WCC_GAMES): 'Gukesh' | 'Sindarov' | null {
+  const s = matchScore(games);
+  if (s.gukesh >= 7.5) return 'Gukesh';
+  if (s.sindarov >= 7.5) return 'Sindarov';
+  if (playedGames(games).length >= 14) {
+    if (s.gukesh > s.sindarov) return 'Gukesh';
+    if (s.sindarov > s.gukesh) return 'Sindarov';
+  }
+  return null;
+}
+
+/** The next game to be played, or null once the match is decided (Game 14 is never played after a Game 13 clinch). */
+export function nextGame(games: WccGame[] = WCC_GAMES): WccGame | null {
+  if (matchWinner(games) !== null) return null;
+  return games.find((g) => g.result === null) ?? null;
 }
 
 export function gameByNumber(n: number, games: WccGame[] = WCC_GAMES): WccGame | null {

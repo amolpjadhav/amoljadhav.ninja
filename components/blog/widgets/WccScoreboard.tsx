@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { WCC, WCC_GAMES, formatScore, gameStartUtc, matchScore, titleOdds } from '@/lib/chess/wcc2026';
+import { WCC, WCC_GAMES, formatScore, gameStartUtc, matchScore, matchWinner, nextGame, titleOdds } from '@/lib/chess/wcc2026';
 
 // Two typefaces only: serif for names/headings, mono for all data.
 // Gold is reserved for the hero score and a winning game cell — nothing else.
@@ -32,7 +32,8 @@ export default function WccScoreboard() {
     () => '',
   );
   const played = WCC_GAMES.filter((g) => g.result !== null);
-  const next = WCC_GAMES.find((g) => g.result === null);
+  const winner = matchWinner();
+  const next = nextGame() ?? undefined;
   // Ticking clock for the next-game countdown (client-only; null on server).
   const [nowMs, setNowMs] = useState<number | null>(null);
   useEffect(() => {
@@ -60,8 +61,8 @@ export default function WccScoreboard() {
   const totalPossible = 14;
 
   const players = [
-    { key: 'Gukesh' as const, ...WCC.champion, tag: 'Champion' },
-    { key: 'Sindarov' as const, ...WCC.challenger, tag: 'Challenger' },
+    { key: 'Gukesh' as const, ...WCC.champion, tag: winner === 'Gukesh' ? 'World champion' : 'Champion' },
+    { key: 'Sindarov' as const, ...WCC.challenger, tag: winner === 'Sindarov' ? 'World champion' : 'Challenger' },
   ];
 
   return (
@@ -75,14 +76,14 @@ export default function WccScoreboard() {
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 md:gap-6 bg-black/30 border border-white/[0.06] rounded-lg px-3 py-3 sm:px-4 sm:py-4 mb-4">
         <div className="text-right min-w-0">
           <p className="text-white/95 font-serif font-semibold text-[13px] sm:text-base md:text-xl leading-snug">{WCC.champion.name}</p>
-          <p className="text-white/65 text-[10px] sm:text-xs mt-0.5">Champion · {WCC.champion.country} · {WCC.champion.elo}</p>
+          <p className="text-white/65 text-[10px] sm:text-xs mt-0.5">{winner === 'Gukesh' ? 'World champion' : 'Champion'} · {WCC.champion.country} · {WCC.champion.elo}</p>
         </div>
         <p className="font-bold text-2xl sm:text-3xl md:text-4xl whitespace-nowrap" style={{ color: GOLD }}>
           {formatScore(score.gukesh)} <span className="text-white/40 text-xl sm:text-2xl md:text-4xl">–</span> {formatScore(score.sindarov)}
         </p>
         <div className="min-w-0">
           <p className="text-white/95 font-serif font-semibold text-[13px] sm:text-base md:text-xl leading-snug">{WCC.challenger.name}</p>
-          <p className="text-white/65 text-[10px] sm:text-xs mt-0.5">Challenger · {WCC.challenger.country} · {WCC.challenger.elo}</p>
+          <p className="text-white/65 text-[10px] sm:text-xs mt-0.5">{winner === 'Sindarov' ? 'World champion' : 'Challenger'} · {WCC.challenger.country} · {WCC.challenger.elo}</p>
         </div>
       </div>
 
@@ -264,11 +265,12 @@ export default function WccScoreboard() {
         <span>{played.length} played</span>
         <span>{played.length - decisive} draws</span>
         <span>{decisive} decisive</span>
-        <span>{WCC_GAMES.length - played.length} to play</span>
-        {!next && <span className="text-white/90 font-semibold">Classical match complete</span>}
+        {next ? <span>{WCC_GAMES.length - played.length} to play</span> : <span className="text-white/90 font-semibold">Match decided</span>}
       </div>
       <p className="text-xs text-white/75 mt-3">
-        Model: {odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%}`} to win the title
+        {winner
+          ? `${winner} wins the match ${formatScore(score.gukesh)}–${formatScore(score.sindarov)} and is the new world champion`
+          : `Model: ${odds.sindarov >= odds.gukesh ? `Sindarov ${Math.round(odds.sindarov * 100)}%` : `Gukesh ${Math.round(odds.gukesh * 100)}%`} to win the title`}
       </p>
 
       <p className="text-sm text-white/70 font-serif leading-relaxed mt-2">

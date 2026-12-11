@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { Chess } from 'chess.js';
-import { WCC, WCC_GAMES, formatScore, gameByNumber, matchScore, resultLabel, runningScoreAfter, titleOdds } from '@/lib/chess/wcc2026';
+import { WCC, WCC_GAMES, formatScore, gameByNumber, matchScore, matchWinner, nextGame, resultLabel, runningScoreAfter, titleOdds } from '@/lib/chess/wcc2026';
 
 // Share card for the World Championship 2026 article (X / social previews).
 // Score, game strip and next-game line all derive from lib/chess/wcc2026,
@@ -274,11 +274,12 @@ export async function buildWccOgImage(): Promise<ImageResponse> {
   const odds = titleOdds();
   const played = WCC_GAMES.filter((g) => g.result !== null);
   const latest = played[played.length - 1];
-  const next = WCC_GAMES.find((g) => g.result === null);
+  const next = nextGame();
   const fonts = await loadOgFonts();
   const leaderPct = Math.round(Math.max(odds.gukesh, odds.sindarov) * 100);
   const leaderName = odds.sindarov >= odds.gukesh ? 'Sindarov' : 'Gukesh';
   const nextWeekday = next ? next.date.split(' ')[0] : null;
+  const winner = matchWinner();
 
   return new ImageResponse(
     (
@@ -307,14 +308,14 @@ export async function buildWccOgImage(): Promise<ImageResponse> {
             <div style={{ display: 'flex', alignItems: 'flex-start' }}>
               <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
                 <div style={{ display: 'flex', fontSize: 38, fontWeight: 700, color: INK, letterSpacing: 1 }}>GUKESH</div>
-                <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 4 }}>Champion</div>
+                <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 4 }}>{winner === 'Gukesh' ? 'World champion' : 'Champion'}</div>
               </div>
               <div style={{ display: 'flex', fontSize: 104, fontWeight: 700, color: GOLD, lineHeight: 1, margin: '0 20px', flexShrink: 0 }}>
                 {formatScore(score.gukesh)} – {formatScore(score.sindarov)}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
                 <div style={{ display: 'flex', fontSize: 38, fontWeight: 700, color: INK, letterSpacing: 1 }}>SINDAROV</div>
-                <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 4 }}>Challenger</div>
+                <div style={{ display: 'flex', fontSize: 18, color: MUTED, marginTop: 4 }}>{winner === 'Sindarov' ? 'World champion' : 'Challenger'}</div>
               </div>
             </div>
 
@@ -352,7 +353,7 @@ export async function buildWccOgImage(): Promise<ImageResponse> {
             </div>
 
             <div style={{ display: 'flex', marginTop: 26, fontSize: 25, color: INK }}>
-              Model: {leaderName} {leaderPct}%{next ? ` · Game ${next.n} ${nextWeekday}` : ' · Final result'}
+              {winner ? `${winner} is world champion · Final result` : `Model: ${leaderName} ${leaderPct}%${next ? ` · Game ${next.n} ${nextWeekday}` : ' · Final result'}`}
             </div>
           </div>
 

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { WCC_GAMES, formatScore, gameStartUtc, matchScore, titleOdds } from '@/lib/chess/wcc2026';
+import { WCC_GAMES, formatScore, gameStartUtc, matchScore, nextGame, titleOdds } from '@/lib/chess/wcc2026';
 
 /**
  * Special-event banner for the World Chess Championship 2026, between the
@@ -15,7 +15,7 @@ export default function WccBanner() {
   const score = matchScore();
   const odds = titleOdds();
   const playedCount = WCC_GAMES.filter((g) => g.result !== null).length;
-  const next = WCC_GAMES.find((g) => g.result === null);
+  const next = nextGame();
 
   // Reader's time zone after hydration; '' on the server (Geneva label shown).
   const tz = useSyncExternalStore(

@@ -4,7 +4,7 @@ Category: Gaming
 
 ---
 
-Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ wins.
+Sindarov is world champion: the challenger beat Gukesh 7½–5½ in Geneva, clinching the title with a game to spare.
 
 <div data-widget="wcc-scoreboard" id="scoreboard"></div>
 
@@ -18,9 +18,21 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 ---
 
+### Game 13 — The draw that made a champion (69 moves, draw)
+
+<div data-widget="wcc-2026" data-game="13" id="game-13" data-show-eval="true" style="scroll-margin-top:128px"></div>
+
+---
+
+### Game 12 — The birthday queen sacrifice (33 moves, 0-1)
+
+<div data-widget="wcc-2026" data-game="12" id="game-12" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
+
+---
+
 ### Game 11 — Gukesh breaks through (68 moves, 0-1)
 
-<div data-widget="wcc-2026" data-game="11" id="game-11" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<div data-widget="wcc-2026" data-game="11" id="game-11" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 
 ---
 
@@ -102,7 +114,7 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 |---|---|
 | Players | Gukesh Dommaraju (India, champion, 2710) vs Javokhir Sindarov (Uzbekistan, challenger, 2782) |
 | Venue | Geneva, Switzerland |
-| Dates | 24 November – 11 December 2026 (tiebreaks 12 December if needed) |
+| Dates | 24 November – 10 December 2026 (decided in Game 13; Game 14 and tiebreaks not played) |
 | Format | 14 classical games, first to 7½ points |
 | Time control | 120 minutes for 40 moves, then 30 minutes to finish, plus 30 seconds per move from move 41 |
 | Playing time | 15:00 Geneva (14:00 UTC, 19:30 IST, 09:00 EST) |
@@ -110,7 +122,7 @@ Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ w
 
 Gukesh won the title in December 2024 as an 18-year-old, the youngest undisputed champion in history. Sindarov earned this match by winning the Candidates — and at 2782 he arrives as the world number two on the November list, rated above the champion. That inversion is the story of the match: the champion has the experience of a title fight, the challenger has the higher rating and the momentum.
 
-The setting in full: defending champion **Gukesh Dommaraju** of India (18 when he won the title in Singapore in 2024, now rated 2710) faces challenger **Javokhir Sindarov** of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games between 24 November and 11 December decide it: first to 7½ points is world champion, and 7–7 sends the match to rapid tiebreaks on 12 December. This article follows the whole match and is updated after every game.
+The setting in full: defending champion **Gukesh Dommaraju** of India (18 when he won the title in Singapore in 2024, now rated 2710) faced challenger **Javokhir Sindarov** of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games were scheduled between 24 November and 11 December, first to 7½ points — but Sindarov needed only thirteen: his draw in Game 13 on 10 December settled it 7½–5½, with a game to spare, and neither Game 14 nor the 12 December tiebreaks were played. This article followed the whole match, game by game.
 
 ---
 
@@ -122,7 +134,7 @@ Take the quiz: this article has a 6-question quiz (the “Take the quiz” butto
 
 New here? The moves are written in algebraic notation — `e4`, `Nf3`, `O-O`. If that looks like code, it is, and it takes ten minutes to learn: start with [Chess Notation Trainer](/blog/chess-notation), then come back and read these games fluently. For the openings appearing in this match, see [The Italian Game](/blog/italian-game) and [The French Defence](/blog/french-defense).
 
-This page is updated after every game — bookmark it and check back after each round. Next up: Game 12 on Tuesday 8 December — Gukesh with White, on Sindarov's 21st birthday, and a win here ties the match at 6–6.
+The match is over: Sindarov won it 7½–5½ in thirteen games, taking the title from Gukesh with a game to spare — Game 14 and the tiebreaks were never needed. Every played game is above on its own board, newest first.
 
 ### Sources
 

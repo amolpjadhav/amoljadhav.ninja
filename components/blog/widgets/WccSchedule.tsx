@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { WCC_GAMES, formatScore, gameStartUtc, resultLabel, runningScoreAfter } from '@/lib/chess/wcc2026';
+import { WCC_GAMES, formatScore, gameStartUtc, matchWinner, resultLabel, runningScoreAfter } from '@/lib/chess/wcc2026';
 
 /** Schedule and results with start times converted to the reader's time zone. */
 export default function WccSchedule() {
@@ -11,6 +11,7 @@ export default function WccSchedule() {
     () => Intl.DateTimeFormat().resolvedOptions().timeZone,
     () => '',
   );
+  const winner = matchWinner();
   const localTimes: Record<number, string> | null = tz
     ? Object.fromEntries(WCC_GAMES.map((g) => [g.n, gameStartUtc(g).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz })]))
     : null;
@@ -37,7 +38,7 @@ export default function WccSchedule() {
                 <td className="py-1.5 pr-2 whitespace-nowrap">{g.date}</td>
                 <td className="py-1.5 pr-2">{g.white}</td>
                 <td className="py-1.5 pr-2 whitespace-nowrap">
-                  {g.result ? `${g.result} · ${Math.ceil(g.moves.length / 2)} moves` : 'To be played'}
+                  {g.result ? `${g.result} · ${Math.ceil(g.moves.length / 2)} moves` : winner ? 'Not played — match decided' : 'To be played'}
                   {g.result && <span className="text-white/45"> · {resultLabel(g)}</span>}
                 </td>
                 <td className="py-1.5 pr-2 whitespace-nowrap">
@@ -53,7 +54,7 @@ export default function WccSchedule() {
             <td className="py-1.5 pr-2">TB</td>
             <td className="py-1.5 pr-2 whitespace-nowrap">Sat 12 Dec</td>
             <td className="py-1.5 pr-2">—</td>
-            <td className="py-1.5 pr-2">Tiebreaks if 7–7</td>
+            <td className="py-1.5 pr-2">{winner ? 'Not needed — title decided' : 'Tiebreaks if 7–7'}</td>
             <td className="py-1.5 pr-2">—</td>
             <td className="py-1.5">{localTimes ? localTimes[1] : '15:00 Geneva'}</td>
           </tr>

@@ -75,14 +75,18 @@ const QUIZ: QuizQuestion[] = [
   },
 ];
 
-const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Geneva; first to 7½ wins.</p>
+const CONTENT = `<p>Sindarov is world champion: the challenger beat Gukesh 7½–5½ in Geneva, clinching the title with a game to spare.</p>
 <div data-widget="wcc-scoreboard" id="scoreboard"></div>
 <div data-widget="wcc-live" id="live" style="scroll-margin-top:128px"></div>
 <h3>Who’s winning?</h3>
 <div data-widget="wcc-trend" id="trend"></div>
 
+<h3>Game 13 — The draw that made a champion (69 moves, draw)</h3>
+<div data-widget="wcc-2026" data-game="13" id="game-13" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<h3>Game 12 — The birthday queen sacrifice (33 moves, 0-1)</h3>
+<div data-widget="wcc-2026" data-game="12" id="game-12" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 11 — Gukesh breaks through (68 moves, 0-1)</h3>
-<div data-widget="wcc-2026" data-game="11" id="game-11" data-show-eval="true" style="scroll-margin-top:128px"></div>
+<div data-widget="wcc-2026" data-game="11" id="game-11" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 10 — Another White game spent (43 moves, draw)</h3>
 <div data-widget="wcc-2026" data-game="10" id="game-10" data-collapsed="true" data-show-eval="true" style="scroll-margin-top:128px"></div>
 <h3>Game 9 — The one that got away (41 moves, draw)</h3>
@@ -114,7 +118,7 @@ const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Ge
 <tbody>
 <tr><td>Players</td><td>Gukesh Dommaraju (India, champion, 2710) vs Javokhir Sindarov (Uzbekistan, challenger, 2782)</td></tr>
 <tr><td>Venue</td><td>Geneva, Switzerland</td></tr>
-<tr><td>Dates</td><td>24 November – 11 December 2026 (tiebreaks 12 December if needed)</td></tr>
+<tr><td>Dates</td><td>24 November – 10 December 2026 (decided in Game 13; Game 14 and tiebreaks not played)</td></tr>
 <tr><td>Format</td><td>14 classical games, first to 7½ points</td></tr>
 <tr><td>Time control</td><td>120 minutes for 40 moves, then 30 minutes to finish, plus 30 seconds per move from move 41</td></tr>
 <tr><td>Playing time</td><td>15:00 Geneva (14:00 UTC, 19:30 IST, 09:00 EST)</td></tr>
@@ -122,12 +126,12 @@ const CONTENT = `<p>Gukesh defends his title against higher-rated Sindarov in Ge
 </tbody>
 </table>
 <p>Gukesh won the title in December 2024 as an 18-year-old, the youngest undisputed champion in history. Sindarov earned this match by winning the Candidates — and at 2782 he arrives near the top of the November list, rated above the champion. That inversion is the story of the match: the champion has the experience of a title fight, the challenger has the higher rating and the momentum.</p>
-<p>The setting in full: defending champion <strong>Gukesh Dommaraju</strong> of India (18 when he won the title in Singapore in 2024, now rated 2710) faces challenger <strong>Javokhir Sindarov</strong> of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games between 24 November and 11 December decide it: first to 7½ points is world champion, and 7–7 sends the match to rapid tiebreaks on 12 December. This article follows the whole match and is updated after every game.</p>
+<p>The setting in full: defending champion <strong>Gukesh Dommaraju</strong> of India (18 when he won the title in Singapore in 2024, now rated 2710) faced challenger <strong>Javokhir Sindarov</strong> of Uzbekistan (rated 2782 — the higher-rated player in this match, which almost never happens to a challenger). Fourteen classical games were scheduled between 24 November and 11 December, first to 7½ points — but Sindarov needed only thirteen: his draw in Game 13 on 10 December settled it 7½–5½, with a game to spare, and neither Game 14 nor the 12 December tiebreaks were played. This article followed the whole match, game by game.</p>
 <h3>How to follow and learn</h3>
 <p>Each game above has its own board. The arrows step one move at a time, the outer arrows jump to the start or the final position, and the play button runs the whole game through at reading speed. Click any move in the list to jump straight to that position — the yellow notes under the board mark the moments that mattered. Flip the board to see it from Black's side, use your arrow keys once you've clicked the board, and copy or download the PGN if you want to analyse it in your own tools.</p>
 <p>Take the quiz: this article has a 6-question quiz (the “Take the quiz” button at the top) on the players, the format and the Berlin — or drill openings any time in the Chess Openings quiz.</p>
 <p>New here? The moves are written in algebraic notation — <code>e4</code>, <code>Nf3</code>, <code>O-O</code>. If that looks like code, it is, and it takes ten minutes to learn: start with the Chess Notation Trainer, then come back and read these games fluently.</p>
-<p>This page is updated after every game — bookmark it and check back after each round. Next up: Game 12 on Tuesday 8 December — Gukesh with White, on Sindarov’s 21st birthday, and a win here ties the match at 6–6.</p>
+<p>The match is over: Sindarov won it 7½–5½ in thirteen games, taking the title from Gukesh with a game to spare — Game 14 and the tiebreaks were never needed. Every played game is above on its own board, newest first.</p>
 <h3>Sources</h3>
 <p>Game moves: The Week in Chess PGN file (wch26.pgn). Reports cross-checked against ChessBase and Chess.com. Official event: FIDE World Championship (worldchampionship.fide.com). Ratings: FIDE November 2026 list. Title odds: this site’s Elo Monte Carlo model (10,000 simulations, assumptions printed with the chart).</p>`;
 
@@ -148,7 +152,7 @@ export default function PreviewWorldChampionship2026() {
               {CATEGORY} · DRAFT PREVIEW
             </span>
             <h1 className="font-serif text-2xl md:text-3xl font-bold text-white/95 leading-tight mb-4">{TITLE}</h1>
-            <p className="font-mono text-sm text-white/45">Updated after Game 3 · {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · 8 min read</p>
+            <p className="font-mono text-sm text-white/45">Final · Sindarov wins 7½–5½ · {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · 8 min read</p>
           </div>
 
           <QuizModal questions={QUIZ} accent={accent} title={TITLE} slug="preview-world-championship-2026" />
