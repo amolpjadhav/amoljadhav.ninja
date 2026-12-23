@@ -100,15 +100,34 @@ export default function AnalysisBoard({
   defaultEngineOn,
   eyebrow,
   description,
+  checkpoint,
+  finishLabel,
 }: {
   moves?: string;
   captions?: string;
   defaultEngineOn?: string;
   eyebrow?: string;
   description?: string;
+  /** Ply (half-move count) where the trap is set, e.g. "11". */
+  checkpoint?: string;
+  /** Label at the final step, e.g. "How it ends: smothered mate". */
+  finishLabel?: string;
 }) {
+  const checkpointPly = checkpoint ? Number.parseInt(checkpoint, 10) : null;
   const initialMoves = useMemo(() => (moves ? moves.trim().split(/\s+/) : []), [moves]);
-  const captionList: string[] = useMemo(() => (captions ? JSON.parse(captions) : []), [captions]);
+  // Captions arrive as JSON inside a single-quoted HTML attribute, so a
+  // stray straight apostrophe in a caption truncates them in the browser.
+  // Never let a malformed caption string crash the article: fall back to
+  // no captions and keep the board usable.
+  const captionList: string[] = useMemo(() => {
+    if (!captions) return [];
+    try {
+      const parsed: unknown = JSON.parse(captions);
+      return Array.isArray(parsed) ? parsed.filter((c): c is string => typeof c === 'string') : [];
+    } catch {
+      return [];
+    }
+  }, [captions]);
   // Preset walkthroughs default the engine off (a page can have several of
   // these; nobody wants 4 engines spinning up unasked). The free-sandbox
   // board (no preset moves) defaults it on.
@@ -147,9 +166,12 @@ export default function AnalysisBoard({
 
   // Turn the engine on automatically the first time this board scrolls into
   // view, so a reader doesn't have to remember to click the checkbox. Only
-  // fires once per board — if they manually turn it back off afterward,
-  // scrolling away and back won't re-enable it out from under them.
+  // for the free sandbox board (no preset moves): line boards default to
+  // engine off and stay off until the reader asks. Only fires once per
+  // board — if they manually turn it back off afterward, scrolling away
+  // and back won't re-enable it out from under them.
   useEffect(() => {
+    if (initialMoves.length > 0) return;
     if (hasAutoEnabledRef.current) return;
     const el = containerRef.current;
     if (!el) return;
@@ -165,7 +187,7 @@ export default function AnalysisBoard({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [initialMoves.length]);
 
   const { lines, depth, searching, ready } = useStockfish({ fen, enabled, multiPv: 3, depth: 18 });
 
@@ -219,7 +241,9 @@ export default function AnalysisBoard({
   const caption = captionList[cursor];
   const movesSoFar = history.slice(0, cursor);
 
-  const statusLabel = !enabled ? 'Engine off' : searching ? 'Thinking' : ready ? 'Idle' : 'Loading engine';
+  // Engine on/off is shown in exactly one place: the header checkbox.
+  // The status line only reports activity while the engine is running.
+  const statusLabel = !enabled ? '' : searching ? 'Thinking' : ready ? 'Idle' : 'Loading engine';
   const statusDotColor = !enabled ? '#666' : searching ? '#4ade80' : ready ? '#5b9bf5' : '#facc15';
 
   return (
@@ -234,9 +258,13 @@ export default function AnalysisBoard({
           Engine on
         </label>
       </div>
-      <p className="text-white/70 text-sm mb-3">
-        {description || 'Move any piece to set up any position you like — the engine analyzes live, right in your browser.'}
-      </p>
+      {/* Helper sentence only on the free sandbox board (no preset line):
+          repeating it under all 18 line boards in an article is noise. */}
+      {(description ?? (initialMoves.length === 0 ? 'Move any piece to set up any position you like — the engine analyzes live, right in your browser.' : '')) && (
+        <p className="text-white/70 text-sm mb-3">
+          {description ?? 'Move any piece to set up any position you like — the engine analyzes live, right in your browser.'}
+        </p>
+      )}
 
       {(movesSoFar.length > 0 || caption) && (
         <div
@@ -258,6 +286,12 @@ export default function AnalysisBoard({
                 </span>
               ))}
             </p>
+          )}
+          {checkpointPly !== null && cursor === checkpointPly && (
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#ffd75e] mb-1">⚑ The trap is set</p>
+          )}
+          {checkpointPly !== null && cursor === history.length && cursor !== checkpointPly && (
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#ffd75e] mb-1">♚ {finishLabel || 'How it ends'}</p>
           )}
           {caption && <p className="text-white/80 text-sm">{caption}</p>}
         </div>
@@ -333,14 +367,18 @@ export default function AnalysisBoard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-2">
             <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-white/40">
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${searching ? 'animate-pulse' : ''}`}
-                style={{
-                  background: statusDotColor,
-                  boxShadow: searching ? `0 0 6px ${statusDotColor}` : undefined,
-                }}
-              />
-              {statusLabel} {depth > 0 && `· depth ${depth}`}
+              {enabled && (
+                <>
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${searching ? 'animate-pulse' : ''}`}
+                    style={{
+                      background: statusDotColor,
+                      boxShadow: searching ? `0 0 6px ${statusDotColor}` : undefined,
+                    }}
+                  />
+                  {statusLabel} {depth > 0 && `· depth ${depth}`}
+                </>
+              )}
             </p>
             <p className="text-[10px] uppercase tracking-wide text-white/40">{sideToMove} to move</p>
           </div>
@@ -348,12 +386,39 @@ export default function AnalysisBoard({
           <div className="bg-black/30 rounded-lg px-3 min-h-[140px] border border-white/[0.04]">
             {lines.length === 0 ? (
               <p className="text-white/40 text-xs py-4 text-center">
-                {enabled ? 'Waiting for the first lines…' : 'Engine is off.'}
+                {enabled ? 'Waiting for the first lines…' : 'Use the Engine switch in the header to see analysis.'}
               </p>
             ) : (
               lines.map((line) => <LineRow key={line.multipv} line={line} formatMoveNumber={formatMoveNumber} />)
             )}
           </div>
+
+          {checkpointPly !== null && history.length > 0 && (
+            <div className="mt-4" aria-hidden>
+              <div className="relative h-1.5 rounded-full bg-white/10">
+                <div
+                  className="absolute left-0 top-0 h-full rounded-full bg-[#ffd75e]/80"
+                  style={{ width: `${(cursor / history.length) * 100}%`, transition: 'width 0.2s ease' }}
+                />
+                <span
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-[10px] leading-none"
+                  style={{ left: `${(checkpointPly / history.length) * 100}%` }}
+                  title="The trap is set"
+                >
+                  ⚑
+                </span>
+                <span className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 text-[10px] leading-none" title="How it ends">
+                  {finishLabel?.toLowerCase().includes('material') ? '◆' : '♚'}
+                </span>
+              </div>
+              <div className="relative mt-1 h-3 font-mono text-[9px] uppercase tracking-wide text-white/35">
+                <span className="absolute -translate-x-1/2" style={{ left: `${(checkpointPly / history.length) * 100}%` }}>
+                  ⚑ trap set
+                </span>
+                <span className="absolute right-0">{finishLabel?.toLowerCase().includes('material') ? '◆ material' : '♚ mate'}</span>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-4 gap-2 mt-4">
             <NavButton onClick={goToStart} disabled={cursor === 0} label="Jump to start">
@@ -372,7 +437,7 @@ export default function AnalysisBoard({
 
           <div className="flex items-center justify-between mt-3">
             <p className="text-[10px] uppercase tracking-wide text-white/40">
-              Move {cursor} of {history.length}
+              Step {cursor} of {history.length}
             </p>
             <div className="flex gap-2">
               <button
