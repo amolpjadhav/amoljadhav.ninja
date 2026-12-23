@@ -6,7 +6,7 @@ import RecentArticles from '@/components/RecentArticles';
 import ToolsRow from '@/components/home/ToolsRow';
 import ArcadeStrip from '@/components/home/ArcadeStrip';
 import HeroNewArticle from '@/components/home/HeroNewArticle';
-import WccBanner from '@/components/home/WccBanner';
+import NflBanner from '@/components/home/NflBanner';
 import HeroTerminal from '@/components/home/HeroTerminal';
 import SubscribeForm from '@/components/blog/SubscribeForm';
 
@@ -180,7 +180,7 @@ export default function Home() {
             </div>
           </section>
 
-          <WccBanner />
+          <NflBanner />
 
           <Suspense fallback={<ToolsSkeleton />}>
             <ToolsRow />
